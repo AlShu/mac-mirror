@@ -1,0 +1,4 @@
+# Build output (produced by build.sh)
+ScreenPeek.app/
+build/
+dist/

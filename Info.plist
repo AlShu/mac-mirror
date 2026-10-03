@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key>
+    <string>ScreenPeek</string>
+    <key>CFBundleDisplayName</key>
+    <string>ScreenPeek</string>
+    <key>CFBundleIdentifier</key>
+    <string>com.local.screenpeek</string>
+    <key>CFBundleVersion</key>
+    <string>1.0</string>
+    <key>CFBundleShortVersionString</key>
+    <string>1.0</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleExecutable</key>
+    <string>ScreenPeek</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>12.3</string>
+    <key>LSUIElement</key>
+    <true/>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+    <!-- Update feed defaults (see Sources/Updater.swift). build.sh fills in the
+         version from VERSION and SPUpdatePublicKey from update-public-key.txt. -->
+    <key>SPUpdateFeedURL</key>
+    <string>https://mac-remote-screen.http200.shop/download/latest.json</string>
+    <key>SPGitHubFeedURL</key>
+    <string>https://github.com/OWNER/mac-remote-screen/releases/latest/download/latest.json</string>
+    <key>SPUpdatePublicKey</key>
+    <string></string>
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <!-- plain http to localhost / LAN addresses (a test feed served from a folder) -->
+        <key>NSAllowsLocalNetworking</key>
+        <true/>
+    </dict>
+    <key>NSScreenCaptureUsageDescription</key>
+    <string>ScreenPeek shows your screen on your phone while you are away from the Mac.</string>
+</dict>
+</plist>
