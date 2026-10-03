@@ -1,4 +1,4 @@
-# Build output (produced by build.sh)
-ScreenPeek.app/
-build/
+# Build output
+mac/ScreenPeek.app/
+mac/build/
 dist/

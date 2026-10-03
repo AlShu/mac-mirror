@@ -344,7 +344,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let picker = UpdateSourcePicker(current: Updater.shared.feedURL)
         let alert = NSAlert()
         alert.messageText = "Update source"
-        alert.informativeText = "Where ScreenPeek looks for latest.json: the project website, GitHub, "
+        alert.informativeText = "Where ScreenPeek looks for latest-mac.json: the project website, GitHub, "
             + "a folder served on this Mac, or any URL. Only updates signed with this build’s key are installed."
         alert.accessoryView = picker.view
         alert.addButton(withTitle: "Save and Check")
@@ -355,7 +355,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         let url = picker.field.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let parsed = URL(string: url), ["https", "http"].contains(parsed.scheme?.lowercased() ?? "") else {
-            self.alert("Not a valid URL", "Enter an http:// or https:// address of a latest.json file.")
+            self.alert("Not a valid URL", "Enter an http:// or https:// address of a latest-mac.json file.")
             return
         }
         Updater.shared.feedURL = url

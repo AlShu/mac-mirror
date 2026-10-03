@@ -23,11 +23,11 @@
     <key>NSHighResolutionCapable</key>
     <true/>
     <!-- Update feed defaults (see Sources/Updater.swift). build.sh fills in the
-         version from VERSION and SPUpdatePublicKey from update-public-key.txt. -->
+         version from ../VERSION and SPUpdatePublicKey from ../update-public-key.txt. -->
     <key>SPUpdateFeedURL</key>
-    <string>https://mac-remote-screen.http200.shop/download/latest.json</string>
+    <string>https://mac-remote-screen.http200.shop/download/latest-mac.json</string>
     <key>SPGitHubFeedURL</key>
-    <string>https://github.com/OWNER/mac-remote-screen/releases/latest/download/latest.json</string>
+    <string>https://github.com/OWNER/mac-remote-screen/releases/latest/download/latest-mac.json</string>
     <key>SPUpdatePublicKey</key>
     <string></string>
     <key>NSAppTransportSecurity</key>

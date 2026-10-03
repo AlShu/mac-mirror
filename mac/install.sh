@@ -89,7 +89,7 @@ if ! xcode-select -p >/dev/null 2>&1 || ! command -v swiftc >/dev/null 2>&1; the
 fi
 
 # 2. Stable signing identity, so the Screen Recording permission persists.
-# (ScreenSnap's identity from ../screen_capture is reused when present.)
+# (ScreenSnap's identity from ../../screen_capture is reused when present.)
 if ! security find-identity -v -p codesigning 2>/dev/null | grep -qE "$IDENTITY|ScreenSnap Local"; then
     echo "==> Creating signing identity '$IDENTITY' (one-time)"
     bash ./setup-signing.sh

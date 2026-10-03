@@ -3,9 +3,9 @@ import CryptoKit
 
 // Self-updater with no third-party framework.
 //
-// The update source ("feed") is a small JSON file, latest.json:
+// The update source ("feed") is a small JSON file, latest-mac.json (format: docs/protocol.md):
 //   { "version": "1.1.0",
-//     "url": "ScreenPeek-1.1.0.zip",            // absolute, or relative to the feed URL
+//     "url": "ScreenPeek-1.1.0-mac.zip",        // absolute, or relative to the feed URL
 //     "signature": "<base64 Ed25519 signature of the zip>",
 //     "sha256": "…", "notes": "…", "minimumSystemVersion": "12.3" }
 //
@@ -94,11 +94,11 @@ final class Updater {
     /// Ready-made sources for the "Update Source…" picker; the first is the default.
     static var sources: [Source] {
         var list = [Source(title: "Project website",
-                           url: info("SPUpdateFeedURL") ?? "https://mac-remote-screen.http200.shop/download/latest.json")]
+                           url: info("SPUpdateFeedURL") ?? "https://mac-remote-screen.http200.shop/download/latest-mac.json")]
         if let github = info("SPGitHubFeedURL"), !github.contains("OWNER") {
             list.append(Source(title: "GitHub releases", url: github))
         }
-        list.append(Source(title: "This Mac (localhost:8000)", url: "http://localhost:8000/latest.json"))
+        list.append(Source(title: "This Mac (localhost:8000)", url: "http://localhost:8000/latest-mac.json"))
         return list
     }
 
@@ -177,7 +177,7 @@ final class Updater {
                 guard status == 200, let data = data else { throw UpdateError.badFeed("HTTP \(status)") }
                 let manifest: UpdateManifest
                 do { manifest = try JSONDecoder().decode(UpdateManifest.self, from: data) }
-                catch { throw UpdateError.badFeed("not a valid latest.json") }
+                catch { throw UpdateError.badFeed("not a valid update feed") }
 
                 guard Updater.isNewer(manifest.version, than: Updater.currentVersion) else { return nil }
                 if let minimum = manifest.minimumSystemVersion,
@@ -340,7 +340,7 @@ final class UpdateSourcePicker: NSObject {
         popup.target = self
         popup.action = #selector(choose)
         field.stringValue = current
-        field.placeholderString = "https://example.com/screenpeek/latest.json"
+        field.placeholderString = "https://example.com/screenpeek/latest-mac.json"
         view.addSubview(popup)
         view.addSubview(field)
     }

@@ -1,8 +1,8 @@
 // Ed25519 key for signing ScreenPeek updates. Run with the Swift interpreter:
 //
-//   swift scripts/update-key.swift generate > update-public-key.txt   # once, by the maintainer
-//   swift scripts/update-key.swift public                             # print the public key again
-//   swift scripts/update-key.swift sign dist/ScreenPeek-1.1.0.zip     # base64 signature
+//   swift release/update-key.swift generate > update-public-key.txt   # once, by the maintainer
+//   swift release/update-key.swift public                             # print the public key again
+//   swift release/update-key.swift sign dist/ScreenPeek-1.1.0-mac.zip # base64 signature
 //
 // The private key lives OUTSIDE the repo, in ~/.config/screenpeek/update_ed25519.key
 // (or $SCREENPEEK_UPDATE_KEY). Back it up: lose it and existing installs can no
@@ -24,7 +24,7 @@ func loadKey() -> Curve25519.Signing.PrivateKey {
     guard let text = try? String(contentsOfFile: keyPath, encoding: .utf8),
           let raw = Data(base64Encoded: text.trimmingCharacters(in: .whitespacesAndNewlines)),
           let key = try? Curve25519.Signing.PrivateKey(rawRepresentation: raw) else {
-        fail("No usable private key at \(keyPath). Run: swift scripts/update-key.swift generate")
+        fail("No usable private key at \(keyPath). Run: swift release/update-key.swift generate")
     }
     return key
 }
@@ -52,11 +52,11 @@ case "public":
 
 case "sign":
     guard args.count == 2, let data = FileManager.default.contents(atPath: args[1]) else {
-        fail("usage: swift scripts/update-key.swift sign <file>")
+        fail("usage: swift release/update-key.swift sign <file>")
     }
     guard let signature = try? loadKey().signature(for: data) else { fail("Signing failed") }
     print(signature.base64EncodedString())
 
 default:
-    fail("usage: swift scripts/update-key.swift generate | public | sign <file>")
+    fail("usage: swift release/update-key.swift generate | public | sign <file>")
 }

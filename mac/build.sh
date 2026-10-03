@@ -18,21 +18,21 @@ rm -rf "$APP" build
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" build
 cp Info.plist "$APP/Contents/Info.plist"
 
-# Version from VERSION; build number from the git history (or BUILD_NUMBER).
+# Version from ../VERSION (shared by all platforms); build number from the git history (or BUILD_NUMBER).
 PLIST="$APP/Contents/Info.plist"
-VERSION="$(tr -d ' \n' < VERSION)"
+VERSION="$(tr -d ' \n' < ../VERSION)"
 BUILD_NUMBER="${BUILD_NUMBER:-$(git rev-list --count HEAD 2>/dev/null || echo 1)}"
 /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VERSION" "$PLIST"
 /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD_NUMBER" "$PLIST"
 echo "==> Version $VERSION ($BUILD_NUMBER)"
 
 # Public half of the update-signing key: lets the app verify downloaded updates.
-if [ -s update-public-key.txt ]; then
-    /usr/libexec/PlistBuddy -c "Set :SPUpdatePublicKey $(tr -d ' \n' < update-public-key.txt)" "$PLIST"
+if [ -s ../update-public-key.txt ]; then
+    /usr/libexec/PlistBuddy -c "Set :SPUpdatePublicKey $(tr -d ' \n' < ../update-public-key.txt)" "$PLIST"
 else
-    echo "==> No update-public-key.txt — this build can check for updates but not install them"
+    echo "==> No ../update-public-key.txt — this build can check for updates but not install them"
 fi
-cp Resources/index.html "$APP/Contents/Resources/"
+cp ../web/index.html "$APP/Contents/Resources/"
 
 SLICES=()
 for arch in $ARCHS; do
@@ -58,7 +58,7 @@ rm -rf build
 
 # A stable (self-signed) identity is required for macOS to REMEMBER the Screen
 # Recording permission; ad-hoc signing re-prompts after every rebuild. The
-# "ScreenSnap Local" identity from ../screen_capture works just as well.
+# "ScreenSnap Local" identity from ../../screen_capture works just as well.
 SIGN_ID="-"
 for id in ${CODESIGN_IDENTITY:+"$CODESIGN_IDENTITY"} "ScreenPeek Local" "ScreenSnap Local"; do
     if security find-identity -v -p codesigning 2>/dev/null | grep -q "$id"; then
