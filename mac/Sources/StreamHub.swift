@@ -50,7 +50,7 @@ final class StreamHub {
     static let pollTimeout: TimeInterval = 25
     static let idleTimeout: TimeInterval = 10
 
-    /// Max capture rate. `defaults write com.local.screenpeek fps 2` to change.
+    /// Max capture rate. `defaults write com.local.myscreen fps 2` to change.
     static var maxFPS: Int32 {
         let fps = UserDefaults.standard.integer(forKey: "fps")
         return (1...15).contains(fps) ? Int32(fps) : 1
@@ -59,8 +59,8 @@ final class StreamHub {
     /// Called on the main queue when capture starts (true) or stops (false).
     var onWatchingChanged: ((Bool) -> Void)?
 
-    fileprivate let queue = DispatchQueue(label: "screenpeek.capture")
-    fileprivate static let encodeQueue = DispatchQueue(label: "screenpeek.encode", qos: .utility)
+    fileprivate let queue = DispatchQueue(label: "myscreen.capture")
+    fileprivate static let encodeQueue = DispatchQueue(label: "myscreen.encode", qos: .utility)
     fileprivate private(set) var lastSeq = 0
     private var streams: [CaptureSource: SourceStream] = [:]
     private var watching = false

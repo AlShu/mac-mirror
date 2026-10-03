@@ -51,7 +51,7 @@ struct HTTPResponse {
 final class HTTPServer {
     typealias Handler = (HTTPRequest, @escaping (HTTPResponse) -> Void) -> Void
 
-    private let queue = DispatchQueue(label: "screenpeek.http")
+    private let queue = DispatchQueue(label: "myscreen.http")
     private let handler: Handler
     private var listener: NWListener?
     private var connections: [ObjectIdentifier: HTTPConnection] = [:]

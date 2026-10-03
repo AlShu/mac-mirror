@@ -1,4 +1,4 @@
-# ScreenPeek for macOS
+# My Screen for macOS
 
 The macOS agent: a menu-bar app (Swift, no dependencies) that captures with
 ScreenCaptureKit and serves the phone viewer from [`../web/index.html`](../web/index.html).
@@ -17,14 +17,14 @@ You need macOS 12.3 or later and the Xcode Command Line Tools (`xcode-select --i
 ./install.sh --uninstall
 ```
 
-Or run `./build.sh` and then `open ./ScreenPeek.app`. Use `ARCHS=x86_64 ./build.sh` to
+Or run `./build.sh` and then `open "./My Screen.app"`. Use `ARCHS=x86_64 ./build.sh` to
 build only the Intel slice, which is faster. The build takes its version from
 `../VERSION` and embeds `../web/index.html` and `../update-public-key.txt`.
 
 Signing works like ScreenSnap: a stable self-signed identity, so macOS remembers the
 Screen Recording permission. If you already ran `../../screen_capture/setup-signing.sh`,
 its `ScreenSnap Local` identity is reused. Otherwise `./setup-signing.sh` creates
-`ScreenPeek Local`.
+`MyScreen Local`.
 
 On first launch, allow **Screen Recording** in System Settings → Privacy & Security,
 then quit and relaunch. If the macOS firewall is on, allow incoming connections when
@@ -83,15 +83,15 @@ to open the download.
 ### Making a release (maintainer, on a Mac)
 
 ```bash
-# once, from the repo root; back up ~/.config/screenpeek/
+# once, from the repo root; back up ~/.config/myscreen/
 swift release/update-key.swift generate > update-public-key.txt
 
 echo 1.1.0 > ../VERSION
 NOTES="What changed" ./release.sh
 ```
 
-`../dist/` then has `ScreenPeek-1.1.0-mac.zip` (for the updater), `latest-mac.json`
-(the feed), `ScreenPeek-1.1.0-mac.dmg` + `ScreenPeek-mac.dmg` (for people), and
+`../dist/` then has `MyScreen-1.1.0-mac.zip` (for the updater), `latest-mac.json`
+(the feed), `MyScreen-1.1.0-mac.dmg` + `MyScreen-mac.dmg` (for people), and
 `version.txt`. Other platforms' release scripts add their files to the same folder.
 Upload all of it to one place: the site's `/download/`, or a GitHub release, where
 `releases/latest/download/latest-mac.json` always points at the newest one. To test
@@ -115,8 +115,8 @@ Notes:
 ## Settings (Terminal)
 
 ```bash
-defaults write com.local.screenpeek port 9000   # default 8765
-defaults write com.local.screenpeek fps 2       # max capture rate, default 1
+defaults write com.local.myscreen port 9000   # default 8765
+defaults write com.local.myscreen fps 2       # max capture rate, default 1
 ```
 
 Quit and relaunch after changing them.

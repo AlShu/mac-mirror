@@ -1,9 +1,9 @@
 #!/bin/bash
-# Build ScreenPeek and install it into /Applications (or ~/Applications).
+# Build My Screen and install it into /Applications (or ~/Applications).
 # Run this on your Mac:
 #
 #   ./install.sh               # sign-setup (once), build, install, launch
-#   ./install.sh --login       # ...and also start ScreenPeek at login
+#   ./install.sh --login       # ...and also start My Screen at login
 #   ./install.sh --no-launch   # install without launching
 #   ./install.sh --uninstall   # quit, remove the app and its login item
 #
@@ -12,10 +12,11 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 
-APP="ScreenPeek.app"
-NAME="ScreenPeek"
-BUNDLE_ID="com.local.screenpeek"
-IDENTITY="${CODESIGN_IDENTITY:-ScreenPeek Local}"
+APP="My Screen.app"
+NAME="My Screen"     # bundle / login-item name
+BIN="MyScreen"        # executable = process name
+BUNDLE_ID="com.local.myscreen"
+IDENTITY="${CODESIGN_IDENTITY:-MyScreen Local}"
 
 LAUNCH=1
 LOGIN=0
@@ -31,7 +32,7 @@ for arg in "$@"; do
 done
 
 if [ "$(uname -s)" != "Darwin" ]; then
-    echo "ScreenPeek is a macOS app — run this on your Mac." >&2
+    echo "My Screen is a macOS app — run this on your Mac." >&2
     exit 1
 fi
 
@@ -46,15 +47,15 @@ fi
 DEST="$INSTALL_DIR/$APP"
 
 quit_running() {
-    if pgrep -x "$NAME" >/dev/null 2>&1; then
+    if pgrep -x "$BIN" >/dev/null 2>&1; then
         echo "==> Quitting running $NAME"
         # Polite quit first so an in-progress recording is finalized.
         osascript -e "tell application id \"$BUNDLE_ID\" to quit" >/dev/null 2>&1 || true
         for _ in $(seq 1 20); do
-            pgrep -x "$NAME" >/dev/null 2>&1 || return 0
+            pgrep -x "$BIN" >/dev/null 2>&1 || return 0
             sleep 0.25
         done
-        pkill -x "$NAME" 2>/dev/null || true
+        pkill -x "$BIN" 2>/dev/null || true
     fi
 }
 
@@ -126,4 +127,4 @@ echo ""
 echo "Installed: $DEST"
 echo "Look for the 👁 icon in the menu bar → Show QR Code… and scan it with your phone."
 echo "On first launch, allow Screen Recording in System Settings → Privacy & Security,"
-echo "then quit and relaunch ScreenPeek."
+echo "then quit and relaunch My Screen."

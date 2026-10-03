@@ -1,4 +1,4 @@
-# ScreenPeek protocol
+# My Screen protocol
 
 What every agent (macOS, Windows, Linux, …) implements so that the shared phone
 viewer, [`web/index.html`](../web/index.html), works with it unchanged. The macOS
@@ -160,7 +160,7 @@ one folder (the project site's `/download/`, or a GitHub release).
 ```json
 {
   "version": "1.1.0",
-  "url": "ScreenPeek-1.1.0-mac.zip",
+  "url": "MyScreen-1.1.0-mac.zip",
   "signature": "<base64 Ed25519 signature of the file at url>",
   "sha256": "<hex>",
   "minimumSystemVersion": "12.3",

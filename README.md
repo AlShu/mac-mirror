@@ -1,4 +1,4 @@
-# ScreenPeek
+# My Screen
 
 Look at your computer's screen from your phone, for example from another room to
 check for new messages. It is **view-only**: the only input the phone can ever send

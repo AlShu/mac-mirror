@@ -3,11 +3,11 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleName</key>
-    <string>ScreenPeek</string>
+    <string>My Screen</string>
     <key>CFBundleDisplayName</key>
-    <string>ScreenPeek</string>
+    <string>My Screen</string>
     <key>CFBundleIdentifier</key>
-    <string>com.local.screenpeek</string>
+    <string>com.local.myscreen</string>
     <key>CFBundleVersion</key>
     <string>1.0</string>
     <key>CFBundleShortVersionString</key>
@@ -15,7 +15,7 @@
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleExecutable</key>
-    <string>ScreenPeek</string>
+    <string>MyScreen</string>
     <key>LSMinimumSystemVersion</key>
     <string>12.3</string>
     <key>LSUIElement</key>
@@ -37,6 +37,6 @@
         <true/>
     </dict>
     <key>NSScreenCaptureUsageDescription</key>
-    <string>ScreenPeek shows your screen on your phone while you are away from the Mac.</string>
+    <string>My Screen shows your screen on your phone while you are away from the Mac.</string>
 </dict>
 </plist>

@@ -1,19 +1,19 @@
-// Ed25519 key for signing ScreenPeek updates. Run with the Swift interpreter:
+// Ed25519 key for signing My Screen updates. Run with the Swift interpreter:
 //
 //   swift release/update-key.swift generate > update-public-key.txt   # once, by the maintainer
 //   swift release/update-key.swift public                             # print the public key again
-//   swift release/update-key.swift sign dist/ScreenPeek-1.1.0-mac.zip # base64 signature
+//   swift release/update-key.swift sign dist/MyScreen-1.1.0-mac.zip # base64 signature
 //
-// The private key lives OUTSIDE the repo, in ~/.config/screenpeek/update_ed25519.key
-// (or $SCREENPEEK_UPDATE_KEY). Back it up: lose it and existing installs can no
+// The private key lives OUTSIDE the repo, in ~/.config/myscreen/update_ed25519.key
+// (or $MYSCREEN_UPDATE_KEY). Back it up: lose it and existing installs can no
 // longer verify new releases. The public key (update-public-key.txt) is committed;
 // a fork generates its own pair and commits its own public key.
 import CryptoKit
 import Foundation
 
 let home = FileManager.default.homeDirectoryForCurrentUser.path
-let keyPath = ProcessInfo.processInfo.environment["SCREENPEEK_UPDATE_KEY"]
-    ?? "\(home)/.config/screenpeek/update_ed25519.key"
+let keyPath = ProcessInfo.processInfo.environment["MYSCREEN_UPDATE_KEY"]
+    ?? "\(home)/.config/myscreen/update_ed25519.key"
 
 func fail(_ message: String) -> Never {
     FileHandle.standardError.write(Data((message + "\n").utf8))

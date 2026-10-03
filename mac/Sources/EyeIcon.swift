@@ -18,7 +18,7 @@ enum EyeIcon {
             return true
         }
         image.isTemplate = true
-        image.accessibilityDescription = "ScreenPeek"
+        image.accessibilityDescription = "My Screen"
         return image
     }()
 
@@ -51,7 +51,7 @@ enum EyeIcon {
             return true
         }
         image.isTemplate = false   // keep the red in both light and dark menu bars
-        image.accessibilityDescription = "ScreenPeek — being viewed"
+        image.accessibilityDescription = "My Screen — being viewed"
         return image
     }
 

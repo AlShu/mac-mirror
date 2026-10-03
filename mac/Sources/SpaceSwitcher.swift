@@ -1,7 +1,7 @@
 import Cocoa
 
 /// Switches Spaces (virtual desktops) by posting the Mission Control shortcuts
-/// Ctrl+← / Ctrl+→ / Ctrl+1…9. This is the only input ScreenPeek ever sends to
+/// Ctrl+← / Ctrl+→ / Ctrl+1…9. This is the only input My Screen ever sends to
 /// the Mac, and only after the user turns it on in the menu. Posting key events
 /// needs the Accessibility permission.
 enum SpaceSwitcher {

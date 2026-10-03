@@ -15,7 +15,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var displayAssertion: IOPMAssertionID = 0
     private var qrWindow: QRWindowController?
 
-    /// `defaults write com.local.screenpeek port 9000` to change.
+    /// `defaults write com.local.myscreen port 9000` to change.
     private var port: UInt16 {
         let port = UserDefaults.standard.integer(forKey: "port")
         return (1024...65535).contains(port) ? UInt16(port) : 8765
@@ -31,7 +31,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         _ = AccessToken.current
 
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        statusItem.button?.toolTip = "ScreenPeek"
+        statusItem.button?.toolTip = "My Screen"
         let menu = NSMenu()
         menu.delegate = self
         menu.autoenablesItems = false   // items are enabled/disabled explicitly
@@ -75,17 +75,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
 
         if let error = serverError {
-            let image = NSImage(systemSymbolName: "eye.slash", accessibilityDescription: "ScreenPeek")
+            let image = NSImage(systemSymbolName: "eye.slash", accessibilityDescription: "My Screen")
             image?.isTemplate = true
             statusItem.button?.image = image
-            statusItem.button?.toolTip = "ScreenPeek — \(error)"
+            statusItem.button?.toolTip = "My Screen — \(error)"
         } else if blinking {
             statusItem.button?.image = EyeIcon.watched[blinkFrame]
-            statusItem.button?.toolTip = "ScreenPeek — viewed by "
+            statusItem.button?.toolTip = "My Screen — viewed by "
                 + connected.map { ClientTracker.label(for: $0.address) }.joined(separator: ", ")
         } else {
             statusItem.button?.image = EyeIcon.idle
-            statusItem.button?.toolTip = "ScreenPeek"
+            statusItem.button?.toolTip = "My Screen"
         }
     }
 
@@ -102,7 +102,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if want, displayAssertion == 0 {
             IOPMAssertionCreateWithName(kIOPMAssertionTypePreventUserIdleDisplaySleep as CFString,
                                         IOPMAssertionLevel(kIOPMAssertionLevelOn),
-                                        "ScreenPeek: someone is viewing the screen" as CFString,
+                                        "My Screen: someone is viewing the screen" as CFString,
                                         &displayAssertion)
         } else if !want, displayAssertion != 0 {
             IOPMAssertionRelease(displayAssertion)
@@ -171,7 +171,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         addUpdateItems(to: menu)
 
         menu.addItem(.separator())
-        add("Quit ScreenPeek", #selector(quit), key: "q", to: menu)
+        add("Quit My Screen", #selector(quit), key: "q", to: menu)
     }
 
     @discardableResult
@@ -293,7 +293,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 self?.alert("Couldn’t check for updates",
                             error.localizedDescription + "\n\nSource: \(Updater.shared.feedURL)")
             case .success(nil):
-                self?.alert("ScreenPeek is up to date", "Version \(Updater.currentVersion) is the newest one.")
+                self?.alert("My Screen is up to date", "Version \(Updater.currentVersion) is the newest one.")
             case .success(.some):
                 self?.offerAvailableUpdate()
             }
@@ -303,7 +303,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func offerAvailableUpdate() {
         guard let update = Updater.shared.available else { return }
         let alert = NSAlert()
-        alert.messageText = "ScreenPeek \(update.version) is available"
+        alert.messageText = "My Screen \(update.version) is available"
         var text = "You have \(Updater.currentVersion)."
         if let notes = update.manifest.notes, !notes.isEmpty { text += "\n\n" + notes }
         if !connected.isEmpty { text += "\n\nViewers will be disconnected for a few seconds." }
@@ -344,7 +344,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let picker = UpdateSourcePicker(current: Updater.shared.feedURL)
         let alert = NSAlert()
         alert.messageText = "Update source"
-        alert.informativeText = "Where ScreenPeek looks for latest-mac.json: the project website, GitHub, "
+        alert.informativeText = "Where My Screen looks for latest-mac.json: the project website, GitHub, "
             + "a folder served on this Mac, or any URL. Only updates signed with this build’s key are installed."
         alert.accessoryView = picker.view
         alert.addButton(withTitle: "Save and Check")

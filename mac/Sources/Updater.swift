@@ -5,7 +5,7 @@ import CryptoKit
 //
 // The update source ("feed") is a small JSON file, latest-mac.json (format: docs/protocol.md):
 //   { "version": "1.1.0",
-//     "url": "ScreenPeek-1.1.0-mac.zip",        // absolute, or relative to the feed URL
+//     "url": "MyScreen-1.1.0-mac.zip",        // absolute, or relative to the feed URL
 //     "signature": "<base64 Ed25519 signature of the zip>",
 //     "sha256": "…", "notes": "…", "minimumSystemVersion": "12.3" }
 //
@@ -168,7 +168,7 @@ final class Updater {
         }
         busy = true
         var request = URLRequest(url: feed, cachePolicy: .reloadIgnoringLocalAndRemoteCacheData, timeoutInterval: 15)
-        request.setValue("ScreenPeek/\(Updater.currentVersion)", forHTTPHeaderField: "User-Agent")
+        request.setValue("MyScreen/\(Updater.currentVersion)", forHTTPHeaderField: "User-Agent")
 
         session.dataTask(with: request) { data, response, error in
             let result = Result { () throws -> AvailableUpdate? in
@@ -241,7 +241,7 @@ final class Updater {
         guard key.isValidSignature(signature, for: data) else { throw UpdateError.badSignature }
 
         let dir = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("com.local.screenpeek/update", isDirectory: true)
+            .appendingPathComponent("com.local.myscreen/update", isDirectory: true)
         try? FileManager.default.removeItem(at: dir)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         try run("/usr/bin/ditto", ["-x", "-k", zip.path, dir.path])
@@ -287,7 +287,7 @@ final class Updater {
             """
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/bin/sh")
-        process.arguments = ["-c", script, "screenpeek-update", String(getpid()), staged.app.path, dest.path]
+        process.arguments = ["-c", script, "myscreen-update", String(getpid()), staged.app.path, dest.path]
         try process.run()
         NSApp.terminate(nil)
     }
@@ -340,7 +340,7 @@ final class UpdateSourcePicker: NSObject {
         popup.target = self
         popup.action = #selector(choose)
         field.stringValue = current
-        field.placeholderString = "https://example.com/screenpeek/latest-mac.json"
+        field.placeholderString = "https://example.com/myscreen/latest-mac.json"
         view.addSubview(popup)
         view.addSubview(field)
     }

@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>ScreenPeek</title>
+<title>My Screen</title>
 <style>
   html, body { margin: 0; height: 100%; background: #000; color: #eee; overflow: hidden;
                overscroll-behavior: none; font: 14px system-ui, -apple-system, Roboto, sans-serif; }
@@ -499,7 +499,7 @@ function flash(text) {
 }
 
 function showError(e) {
-  if (e && e.auth) setMessage('This link is no longer valid.\nScan the QR code from the ScreenPeek menu on your Mac.');
+  if (e && e.auth) setMessage('This link is no longer valid.\nScan the QR code from the My Screen menu on your Mac.');
   else flash((e && e.message) || 'Can’t reach the Mac.');
 }
 
@@ -620,7 +620,7 @@ function updateBadge() {
   const badge = $('zbadge');
   badge.textContent = hits.size;
   badge.style.display = hits.size ? 'block' : 'none';
-  document.title = hits.size ? `(${hits.size}) ScreenPeek` : 'ScreenPeek';
+  document.title = hits.size ? `(${hits.size}) My Screen` : 'My Screen';
 }
 
 const sigCanvas = Object.assign(document.createElement('canvas'), { width: 24, height: 24 });
@@ -814,7 +814,7 @@ async function snapshot() {
     const blob = await new Promise((res, rej) => out.toBlob(b => b ? res(b) : rej(new Error('encoding failed')), 'image/png'));
     const stamp = new Date().toISOString().slice(0, 19).replace('T', ' ').replace(/:/g, '-');
     const a = Object.assign(document.createElement('a'),
-                            { href: URL.createObjectURL(blob), download: `ScreenPeek ${stamp}.png` });
+                            { href: URL.createObjectURL(blob), download: `My Screen ${stamp}.png` });
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
     flash('📷 Saved to Downloads');

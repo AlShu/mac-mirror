@@ -20,19 +20,19 @@ needs macOS 12.3+ (ScreenCaptureKit) and is universal (x86_64 + arm64 via `lipo`
 
 | File | Role | Notes |
 |---|---|---|
-| `Sources/HTTPServer.swift` | Minimal HTTP/1.1 on Network.framework | GET only, keep-alive, 32 KB header limit. `HTTPRequest` carries `remoteAddress`. One serial queue `screenpeek.http`. |
+| `Sources/HTTPServer.swift` | Minimal HTTP/1.1 on Network.framework | GET only, keep-alive, 32 KB header limit. `HTTPRequest` carries `remoteAddress`. One serial queue `myscreen.http`. |
 | `Sources/PeekServer.swift` | Routes + auth (implements `../docs/protocol.md`) | `AccessToken`, `Displays.list()` (main thread, NSScreen), `Windows.list()` (SCShareableContent), `LocalAddresses`, JSON types. |
-| `Sources/StreamHub.swift` | Capture core | `StreamHub` owns one `SourceStream` per `CaptureSource` (`.display(id)` / `.window(id)`). Long-poll waiters, dirty-rect history, idle stop, `ImageEncoder` (CoreImage crop → Lanczos scale → JPEG/PNG). All state on queue `screenpeek.capture`; encoding on `screenpeek.encode`. |
+| `Sources/StreamHub.swift` | Capture core | `StreamHub` owns one `SourceStream` per `CaptureSource` (`.display(id)` / `.window(id)`). Long-poll waiters, dirty-rect history, idle stop, `ImageEncoder` (CoreImage crop → Lanczos scale → JPEG/PNG). All state on queue `myscreen.capture`; encoding on `myscreen.encode`. |
 | `Sources/ClientTracker.swift` | Connected devices by IP, 35 s timeout; device names in UserDefaults `deviceNames` | `touch()` is called for every authorized request. |
 | `Sources/AppDelegate.swift` | Menu, keep-awake (`IOPMAssertion`), update UI/alerts, rename dialog | Menu has `autoenablesItems = false`: set `isEnabled` explicitly. |
 | `Sources/EyeIcon.swift` | Template idle eye; two pre-rendered red "laser" frames | The blink timer lives in AppDelegate (0.5 s, `.common` run-loop mode). |
 | `Sources/Updater.swift` | Feed check, download, Ed25519 verify (CryptoKit), unzip (`ditto`), `codesign --verify`, self-replace via detached `/bin/sh` + relaunch | Own `URLSession` with 15 s request / 5 min resource timeouts. `UpdateSourcePicker` is the alert accessory view. |
 | `Sources/SpaceSwitcher.swift` | Opt-in Ctrl+←/→ / Ctrl+1…9 via `CGEvent` | Needs the Accessibility permission. Off by default (`allowSpaceSwitching`). |
 | `Sources/QRWindow.swift` | QR code of the phone link (`CIQRCodeGenerator`) | |
-| `Info.plist` | Bundle `com.local.screenpeek`; `SPUpdateFeedURL`, `SPGitHubFeedURL`, `SPUpdatePublicKey` | `build.sh` fills in the version and public key; the committed values are templates. |
-| `build.sh` | `swiftc -O -target <arch>-apple-macos12.3` per arch → `lipo` → codesign | Copies `../web/index.html` into Resources. Signs with `ScreenPeek Local` or `ScreenSnap Local` (stable identity → TCC permission persists), else ad hoc. |
+| `Info.plist` | Bundle `com.local.myscreen`; `SPUpdateFeedURL`, `SPGitHubFeedURL`, `SPUpdatePublicKey` | `build.sh` fills in the version and public key; the committed values are templates. |
+| `build.sh` | `swiftc -O -target <arch>-apple-macos12.3` per arch → `lipo` → codesign | Copies `../web/index.html` into Resources. Signs with `MyScreen Local` or `ScreenSnap Local` (stable identity → TCC permission persists), else ad hoc. |
 | `install.sh` | build + copy to /Applications + optional login item | |
-| `release.sh` | build → `../dist/ScreenPeek-<v>-mac.zip/.dmg` + signed `latest-mac.json` | Refuses if `../update-public-key.txt` doesn't match the private key. |
+| `release.sh` | build → `../dist/MyScreen-<v>-mac.zip/.dmg` + signed `latest-mac.json` | Refuses if `../update-public-key.txt` doesn't match the private key. |
 | `setup-signing.sh` | Creates the self-signed code-signing identity | |
 
 ## Key invariants in StreamHub
@@ -49,7 +49,7 @@ needs macOS 12.3+ (ScreenCaptureKit) and is universal (x86_64 + arm64 via `lipo`
 - Window capture keeps the size from stream start; a resized window is scaled until
   the stream restarts.
 
-## UserDefaults (`com.local.screenpeek`)
+## UserDefaults (`com.local.myscreen`)
 
 `port` (8765), `fps` (1), `accessToken`, `keepDisplayAwake` (true),
 `allowSpaceSwitching` (false), `deviceNames` ({ip: name}), `updateFeedURL`,

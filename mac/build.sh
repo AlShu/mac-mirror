@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build ScreenPeek.app from source on a Mac (Intel or Apple silicon).
+# Build My Screen.app from source on a Mac (Intel or Apple silicon).
 # Requires: Xcode Command Line Tools (xcode-select --install).
 #
 #   ./build.sh                 # universal binary (x86_64 + arm64)
@@ -8,8 +8,8 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 
-APP="ScreenPeek.app"
-BIN="ScreenPeek"
+APP="My Screen.app"
+BIN="MyScreen"
 MIN_MACOS="12.3"   # ScreenCaptureKit
 ARCHS="${ARCHS:-x86_64 arm64}"
 
@@ -60,7 +60,7 @@ rm -rf build
 # Recording permission; ad-hoc signing re-prompts after every rebuild. The
 # "ScreenSnap Local" identity from ../../screen_capture works just as well.
 SIGN_ID="-"
-for id in ${CODESIGN_IDENTITY:+"$CODESIGN_IDENTITY"} "ScreenPeek Local" "ScreenSnap Local"; do
+for id in ${CODESIGN_IDENTITY:+"$CODESIGN_IDENTITY"} "MyScreen Local" "ScreenSnap Local"; do
     if security find-identity -v -p codesigning 2>/dev/null | grep -q "$id"; then
         SIGN_ID="$id"
         break
@@ -72,10 +72,10 @@ if [ "$SIGN_ID" = "-" ]; then
 else
     echo "==> Signing with identity: $SIGN_ID"
 fi
-codesign --force --identifier com.local.screenpeek --sign "$SIGN_ID" "$APP"
+codesign --force --identifier com.local.myscreen --sign "$SIGN_ID" "$APP"
 codesign --verify --strict --verbose=2 "$APP"
 xattr -cr "$APP" 2>/dev/null || true
 
 echo ""
 lipo -info "$APP/Contents/MacOS/$BIN"
-echo "Done. Launch with:  open ./$APP"
+echo "Done. Launch with:  open \"./$APP\""

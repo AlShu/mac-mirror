@@ -29,7 +29,7 @@ final class PeekServer {
         let queryToken = request.query["t"]
         guard queryToken == token || request.cookie("t") == token else {
             respond(.text(401, "This link is not valid (any more). Open the link or scan the QR code "
-                             + "from the ScreenPeek menu on your Mac."))
+                             + "from the My Screen menu on your Mac."))
             return
         }
         clients.touch(request.remoteAddress)
@@ -63,9 +63,9 @@ final class PeekServer {
                 case nil:
                     respond(.text(200, "ok"))
                 case .disabled?:
-                    respond(.text(403, "Space switching is off. Turn on “Allow Switching Spaces from Phone” in the ScreenPeek menu on the Mac."))
+                    respond(.text(403, "Space switching is off. Turn on “Allow Switching Spaces from Phone” in the My Screen menu on the Mac."))
                 case .untrusted?:
-                    respond(.text(503, "ScreenPeek needs the Accessibility permission on the Mac to switch Spaces."))
+                    respond(.text(503, "My Screen needs the Accessibility permission on the Mac to switch Spaces."))
                 case .badTarget?:
                     respond(.text(400, "Bad Space"))
                 }
@@ -78,7 +78,7 @@ final class PeekServer {
 
     private func frame(_ request: HTTPRequest, _ respond: @escaping (HTTPResponse) -> Void) {
         guard CGPreflightScreenCaptureAccess() else {
-            respond(.text(503, "ScreenPeek has no Screen Recording permission on the Mac yet."))
+            respond(.text(503, "My Screen has no Screen Recording permission on the Mac yet."))
             return
         }
         let q = request.query

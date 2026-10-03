@@ -1,11 +1,11 @@
-# AGENTS.md — ScreenPeek
+# AGENTS.md — My Screen
 
 Orientation for coding agents. Read this first, then the AGENTS.md of the folder
 you work in ([`mac/AGENTS.md`](mac/AGENTS.md), [`web/AGENTS.md`](web/AGENTS.md)).
 
 ## What this is
 
-ScreenPeek lets you **look at a computer's screen from a phone** on the same LAN,
+My Screen lets you **look at a computer's screen from a phone** on the same LAN,
 for example to check for new messages from another room. An *agent* on the computer
 serves a web page (*the viewer*) plus a small HTTP API; the phone opens the page in
 a browser. **View-only**: the only input that ever goes to the computer is an
@@ -39,7 +39,7 @@ web/index.html         the phone viewer: one self-contained HTML file, no build 
 mac/                   macOS agent (Swift, menu-bar app, no Xcode project)
   Sources/main.swift     entry: NSApplication, accessory policy → AppDelegate
   Sources/AppDelegate.swift  applicationDidFinishLaunching wires everything up
-  build.sh               swiftc → universal ScreenPeek.app (embeds ../web/index.html)
+  build.sh               swiftc → universal My Screen.app (embeds ../web/index.html)
   install.sh / release.sh / setup-signing.sh
 release/update-key.swift   Ed25519 key tool for signing updates (generate|public|sign)
 dist/                  release output (gitignored), shared by all platforms
@@ -81,7 +81,7 @@ zones, snapshots.
    timeouts, and retry silently later. Screen viewing never depends on the updater.
 7. **Updates are trusted by signature, not by host.** Install only Ed25519-signed
    packages that match the key baked into the build. Never ship or commit the
-   private key; it lives in `~/.config/screenpeek/`.
+   private key; it lives in `~/.config/myscreen/`.
 
 ## Verifying changes
 
@@ -103,7 +103,7 @@ zones, snapshots.
   and small enums as namespaces. JS uses `const $ = id => …`, plain functions, and
   module-level state with comments.
 - Paths in Mac scripts are relative to `mac/` (`../VERSION`, `../web/index.html`).
-- Release artifacts carry a platform suffix (`ScreenPeek-<v>-mac.zip`,
+- Release artifacts carry a platform suffix (`MyScreen-<v>-mac.zip`,
   `latest-mac.json`), so all platforms can share one `dist/` / download folder.
 - Bump `VERSION` for releases. Builds take the build number from the git
   commit count.

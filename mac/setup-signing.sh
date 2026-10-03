@@ -1,11 +1,11 @@
 #!/bin/bash
 # One-time setup: create a stable self-signed code-signing certificate so macOS
-# can remember ScreenPeek's Screen Recording permission across launches/rebuilds.
+# can remember My Screen's Screen Recording permission across launches/rebuilds.
 # Ad-hoc signing (codesign -s -) is NOT a stable identity and causes the endless
 # "grant permission -> quit -> reopen -> asks again" loop.
 set -euo pipefail
 
-IDENTITY="ScreenPeek Local"
+IDENTITY="MyScreen Local"
 KEYCHAIN="$HOME/Library/Keychains/login.keychain-db"
 
 if security find-identity -v -p codesigning 2>/dev/null | grep -q "$IDENTITY"; then
@@ -16,9 +16,9 @@ fi
 # Leftover from an earlier run whose trust step didn't finish: trust it instead of making a duplicate.
 if security find-certificate -c "$IDENTITY" "$KEYCHAIN" >/dev/null 2>&1; then
     echo "==> '$IDENTITY' exists but is not trusted for code signing; trusting it (macOS asks for your password)"
-    security find-certificate -c "$IDENTITY" -p "$KEYCHAIN" > "${TMPDIR:-/tmp}/screenpeek-cert.pem"
-    security add-trusted-cert -r trustRoot -p codeSign -k "$KEYCHAIN" "${TMPDIR:-/tmp}/screenpeek-cert.pem"
-    rm -f "${TMPDIR:-/tmp}/screenpeek-cert.pem"
+    security find-certificate -c "$IDENTITY" -p "$KEYCHAIN" > "${TMPDIR:-/tmp}/myscreen-cert.pem"
+    security add-trusted-cert -r trustRoot -p codeSign -k "$KEYCHAIN" "${TMPDIR:-/tmp}/myscreen-cert.pem"
+    rm -f "${TMPDIR:-/tmp}/myscreen-cert.pem"
     exit 0
 fi
 
@@ -50,10 +50,10 @@ EOF
     -keyout "$TMP/key.pem" -out "$TMP/cert.pem" -config "$TMP/openssl.cnf"
 
 "$OPENSSL" pkcs12 -export ${P12_FLAGS[@]+"${P12_FLAGS[@]}"} -out "$TMP/id.p12" -name "$IDENTITY" \
-    -inkey "$TMP/key.pem" -in "$TMP/cert.pem" -passout pass:screenpeek
+    -inkey "$TMP/key.pem" -in "$TMP/cert.pem" -passout pass:myscreen
 
 # Import cert + key into the login keychain and let codesign use it without prompts.
-security import "$TMP/id.p12" -k "$KEYCHAIN" -P screenpeek -T /usr/bin/codesign
+security import "$TMP/id.p12" -k "$KEYCHAIN" -P myscreen -T /usr/bin/codesign
 
 # Without trust, `find-identity -v` doesn't list it and every run would create a duplicate.
 echo "==> Trusting it for code signing (macOS asks for your password)"

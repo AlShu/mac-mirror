@@ -5,9 +5,9 @@
 #   NOTES="Window mode, laser eye" ./release.sh
 #
 # ../dist/  (shared with the other platforms' release scripts; only Mac files are replaced)
-#   ScreenPeek-<v>-mac.zip   what the app's updater downloads (signed, see latest-mac.json)
-#   ScreenPeek-<v>-mac.dmg   for people installing by hand
-#   ScreenPeek-mac.dmg       same, stable name for a "download latest" link
+#   MyScreen-<v>-mac.zip   what the app's updater downloads (signed, see latest-mac.json)
+#   MyScreen-<v>-mac.dmg   for people installing by hand
+#   MyScreen-mac.dmg       same, stable name for a "download latest" link
 #   latest-mac.json          the update feed the Mac app reads (format: ../docs/protocol.md)
 #   version.txt              just the version number, for scripts/humans
 #
@@ -23,7 +23,8 @@ DIST="$ROOT/dist"
 KEYTOOL="$ROOT/release/update-key.swift"
 PUBKEY="$ROOT/update-public-key.txt"
 VERSION="$(tr -d ' \n' < "$ROOT/VERSION")"
-NAME="ScreenPeek"
+NAME="My Screen"     # app bundle / DMG volume name
+FILE="MyScreen"       # download file names (no spaces in URLs)
 
 if [ ! -s "$PUBKEY" ]; then
     echo "No update-public-key.txt. Create the signing key once, from the repo root:" >&2
@@ -40,16 +41,16 @@ fi
 
 echo "==> Packaging $NAME $VERSION (mac)"
 mkdir -p "$DIST"
-rm -f "$DIST"/"$NAME"-*-mac.zip "$DIST"/"$NAME"-*-mac.dmg "$DIST/$NAME-mac.dmg" "$DIST/latest-mac.json"
-ZIP="$NAME-$VERSION-mac.zip"
+rm -f "$DIST"/"$FILE"-*-mac.zip "$DIST"/"$FILE"-*-mac.dmg "$DIST/$FILE-mac.dmg" "$DIST/latest-mac.json"
+ZIP="$FILE-$VERSION-mac.zip"
 ditto -c -k --keepParent "$NAME.app" "$DIST/$ZIP"
 
 STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT
 cp -R "$NAME.app" "$STAGE/"
 ln -s /Applications "$STAGE/Applications"
-hdiutil create -quiet -volname "$NAME $VERSION" -srcfolder "$STAGE" -ov -format UDZO "$DIST/$NAME-$VERSION-mac.dmg"
-cp "$DIST/$NAME-$VERSION-mac.dmg" "$DIST/$NAME-mac.dmg"
+hdiutil create -quiet -volname "$NAME $VERSION" -srcfolder "$STAGE" -ov -format UDZO "$DIST/$FILE-$VERSION-mac.dmg"
+cp "$DIST/$FILE-$VERSION-mac.dmg" "$DIST/$FILE-mac.dmg"
 
 echo "==> Signing the update"
 SIGNATURE="$(swift "$KEYTOOL" sign "$DIST/$ZIP")"
