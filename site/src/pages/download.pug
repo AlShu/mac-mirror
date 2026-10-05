@@ -1,0 +1,65 @@
+extends /layouts/base.pug
+
+block vars
+  -
+    var page = {
+      title: 'Download My Screen for Mac (free)',
+      description: 'Download My Screen, the free Mac app that shows your Mac screen on your iPhone or Android phone over Wi-Fi. macOS 12.3+, Intel and Apple silicon.',
+      crumbs: [['Download', '/download/']],
+    }
+
+block content
+  section.page-head
+    .wrap
+      span.eyebrow Version #{site.version} · free
+      h1 Download My Screen for Mac
+      p A small menu-bar app. Install it on the Mac you want to see; your phone needs nothing but its browser.
+      .actions(style="justify-content:center;margin-top:28px")
+        a.btn.btn--lg(href=site.download.mac download) #[+icon('apple')] Download for Mac (.zip)
+      p.muted(style="margin-top:12px;font-size:.9rem") #{site.macos} · Universal: Intel &amp; Apple silicon · updates itself, signed
+
+  section.section
+    .wrap.prose
+      h2 Install in four steps
+      ol
+        li #[b Unzip] the download and drag #[b My Screen] into your #[b Applications] folder.
+        li #[b Open it.] A small eye appears in the menu bar.
+        li
+          | #[b Allow Screen Recording] when macOS asks: System Settings → Privacy &amp; Security →
+          | Screen Recording → turn on My Screen. Then quit and reopen the app.
+        li If the macOS firewall asks, #[b allow incoming connections], so your phone can reach the Mac.
+      +ph(1200, 750, 'Screenshot: macOS System Settings → Privacy & Security → Screen Recording, with the My Screen toggle switched on (arrow pointing to it).')
+
+      h2 Connect your phone
+      ol
+        li Make sure the phone is on the #[b same Wi-Fi] as the Mac.
+        li Click the eye in the menu bar → #[b Show QR Code…] and scan it with the phone's camera.
+        li
+          | Add it to your home screen: on iPhone, tap #[b Share → Add to Home Screen];
+          | in Chrome on Android, tap #[b ⋮ → Add to Home screen].
+      p
+        | Need more detail? Read the step-by-step guide:
+        | #[a(href="/guides/view-mac-screen-on-iphone/") how to view your Mac screen on iPhone].
+
+      h2 Requirements
+      ul.checks
+        li #[+icon('check')] #[span #{site.macos} (Monterey, Ventura, Sonoma, Sequoia and newer)]
+        li #[+icon('check')] #[span Any Intel or Apple silicon Mac]
+        li #[+icon('check')] #[span A phone or tablet with a modern browser, on the same network]
+
+      h2 Updates
+      p
+        | My Screen checks for updates in the background and only installs packages signed
+        | with the project's key, wherever they were downloaded from.
+
+  section.section.section--alt
+    .wrap
+      +notify('Not on a Mac? Windows and Linux are coming.')
+
+  section.section
+    .wrap
+      .cta-band
+        h2 Free, and staying that way
+        p My Screen is made by an independent developer. Donations pay for the Mac, the server and the time to build Windows and Linux versions.
+        .actions
+          a.btn.btn--accent.btn--lg(href="/donate/") #[+icon('heart')] Support the project

@@ -41,6 +41,7 @@ mac/                   macOS agent (Swift, menu-bar app, no Xcode project)
   Sources/AppDelegate.swift  applicationDidFinishLaunching wires everything up
   build.sh               swiftc → universal My Screen.app (embeds ../web/index.html)
   install.sh / release.sh / setup-signing.sh
+site/                  marketing website (Pug + Sass, static); see site/AGENTS.md
 release/update-key.swift   Ed25519 key tool for signing updates (generate|public|sign)
 dist/                  release output (gitignored), shared by all platforms
 ```

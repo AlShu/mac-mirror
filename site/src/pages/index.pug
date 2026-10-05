@@ -1,0 +1,277 @@
+extends /layouts/base.pug
+
+block vars
+  -
+    var faq = [
+      ['Do I need to install an app on my phone?', 'No. My Screen runs on the Mac and serves a web page. You open it in Safari on iPhone or Chrome on Android, then add it to your home screen so it opens like an app.'],
+      ['Does it work on iPhone and Android?', 'Yes. Any modern phone or tablet browser works: Safari on iPhone and iPad, Chrome on Android, and others.'],
+      ['Can someone control my Mac with it?', 'No. My Screen is view-only. The only thing the phone can ever send is a "switch Space" key press, and that option is off until you turn it on in Settings.'],
+      ['Does my screen go through the internet or a cloud server?', 'No. The phone talks straight to your Mac over your home Wi-Fi. There is no account, no relay server and no cloud.'],
+      ['Will it slow down my Mac?', 'It was built for an old, busy Mac. Nothing runs while nobody is looking. While you watch, it captures at most one frame per second, only when pixels change, and sends only the part of the screen your phone shows.'],
+      ['Can I see my Mac when I am away from home?', 'It is made for your home or office network. To look from outside, connect your phone to the same network with a VPN such as Tailscale. Don\'t forward the port to the internet.'],
+      ['How do I know if someone is watching my screen?', 'The menu bar eye turns into a red, blinking eye while any device is connected. Hover it to see which devices. Reset Link in Settings signs out every phone.'],
+      ['Does it work with several monitors?', 'Yes. Tick the monitors you want and they appear side by side, arranged as in your display settings. You can also show a single window instead of a whole screen.'],
+      ['Is it free?', 'Yes. My Screen is free and will be open source. If it saves you trips to the other room, you can <a href="/donate/">support its development</a>.'],
+      ['Is there a Windows or Linux version?', 'Not yet. Both are planned and will use the same phone viewer.'],
+    ]
+    var page = {
+      title: 'My Screen: view your Mac screen on your iPhone or Android',
+      ogTitle: 'My Screen: see your Mac screen from your phone, from any room',
+      description: 'Free Mac app to view your Mac screen on your phone over home Wi-Fi. No phone app, no account, view-only. Check messages and progress from the kitchen.',
+      schema: [{
+        '@context': 'https://schema.org', '@type': 'SoftwareApplication',
+        name: site.name, applicationCategory: 'UtilitiesApplication',
+        operatingSystem: 'macOS 12.3 or later', softwareVersion: site.version,
+        description: 'View your Mac screen from your phone on the same Wi-Fi. View-only, no phone app, no account.',
+        url: site.url + '/', downloadUrl: site.url + '/download/', image: site.url + '/img/og.png',
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      }, {
+        '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, url: site.url + '/',
+      }],
+    }
+
+block content
+  section.hero
+    .wrap.hero__in
+      div
+        span.eyebrow Free for Mac · works on iPhone &amp; Android
+        h1 See your Mac screen on your phone, #[em from any room]
+        p.lead
+          | Cooking, on the couch, out in the garden? Check for new messages, a finished
+          | download or a render in progress without walking back to your desk.
+          | My Screen shows your Mac's screen in your phone's browser, over your own Wi-Fi.
+        .actions
+          +download()
+          a.btn.btn--ghost.btn--lg(href="#how") How it works
+        p.fine #{site.macos} · Intel &amp; Apple silicon · no phone app · no account
+      figure.hero__art
+        img(src="/img/hero.svg" width="640" height="440" alt="A Mac showing a chat app, and a phone in another room showing the same chat zoomed in with the new message highlighted" fetchpriority="high")
+
+  .wrap
+    .trust
+      span #[+icon('eye')] View-only
+      span #[+icon('wifi')] Stays on your Wi-Fi
+      span #[+icon('user-off')] No account
+      span #[+icon('phone')] No phone app
+      span #[+icon('feather')] Light on old Macs
+
+  section.section.usecases#use-cases
+    .wrap
+      .section-head
+        span.eyebrow Why people use it
+        h2 Your Mac, on the kitchen counter
+        p You don't need remote control to answer "is it done yet?" You just need to look.
+      .grid.grid--3
+        .card
+          span.badge-icon: +icon('bell')
+          div
+            h3 New messages
+            p Slack, Teams, Mail or WhatsApp: see that unread badge from the stove, then decide if it's worth getting up.
+        .card
+          span.badge-icon: +icon('window')
+          div
+            h3 Long jobs
+            p Renders, exports, builds, backups and big downloads. Glance at the progress bar instead of guessing.
+        .card
+          span.badge-icon: +icon('monitors')
+          div
+            h3 The meeting that's about to start
+            p Keep an eye on the waiting room or calendar while you finish your coffee in the other room.
+
+  section.section.section--alt#how
+    .wrap
+      .section-head
+        span.eyebrow How it works
+        h2 Set up in about a minute
+        p A small menu-bar app runs on your Mac. Your phone just opens a link.
+      .grid.grid--3.steps
+        .card
+          +ph(600, 400, 'Screenshot: the My Screen menu-bar menu open on a Mac desktop (red eye icon, "Show QR Code…" highlighted). Light wallpaper, cropped tight.')
+          h3 Install on your Mac
+          p Download, drag to Applications, and allow #[b Screen Recording] when macOS asks. A small eye appears in the menu bar.
+        .card
+          +ph(600, 400, 'Photo: a hand holding a phone, scanning the QR code shown on a MacBook screen. Kitchen or living room in soft focus behind.')
+          h3 Scan the QR code
+          p Open #[b Show QR Code…] from the eye menu and scan it with your phone's camera. Both need to be on the same Wi-Fi.
+        .card
+          +ph(600, 400, 'Screenshot: iPhone Safari share sheet with "Add to Home Screen" highlighted, and the My Screen icon on the home screen next to it.')
+          h3 Add it to your home screen
+          p Now it opens like an app. The link is private to you and remembered by your phone.
+
+  section.section#features
+    .wrap
+      .section-head
+        span.eyebrow Features
+        h2 Made for glancing, not for remote work
+        p Everything is about seeing the one thing you care about, quickly and sharply.
+
+      .split.feature
+        +ph(800, 600, 'Phone screenshot: the viewer zoomed into the corner of a Mac screen where a Slack sidebar shows an unread count. Text is crisp. Maybe a pinch gesture hint.')
+        div
+          span.badge-icon: +icon('zoom')
+          h3 Pinch to zoom. It stays sharp.
+          p Zoom in and the Mac sends a fresh, full-resolution crop of just that area instead of a blurry blown-up picture. Double-tap to zoom in or back out.
+          p My Screen remembers where you were. If you always check the same corner, the next time it opens right there.
+
+      .split.split--flip.feature
+        +ph(800, 600, 'Phone screenshot in landscape: two monitors side by side in the viewer, arranged like in macOS Display settings, with the monitor checkboxes visible in the top bar.')
+        div
+          span.badge-icon: +icon('monitors')
+          h3 All your monitors, or just one window
+          p Tick the displays you want and they show up side by side, the way they're arranged on your desk. Monitors outside your view cost nothing.
+          p Or switch to #[b Window] mode and pick a single app window. It keeps updating even while it's covered by other windows.
+
+      .split.feature
+        +ph(800, 600, 'Phone screenshot: a red dashed "watch zone" rectangle drawn around a chat list, the bell icon in the top bar showing a "1" badge, a subtle vibration motion line around the phone.')
+        div
+          span.badge-icon: +icon('bell')
+          h3 Watch zones: get pinged when something changes
+          p Draw a box around an unread badge, a chat list or a progress bar. When it changes, your phone vibrates, chimes, and the zone blinks red. Leave the phone on the table and carry on cooking.
+          p.muted Watch zones work while the page is open. Turn on #[b ☀ Keep screen on] so the phone doesn't sleep.
+
+      .split.split--flip.feature
+        +ph(800, 600, 'Collage: the viewer top bar close-up with HD/Lite, Fit, full screen, camera and sun buttons labelled. Clean, flat, on a light background.')
+        div
+          span.badge-icon: +icon('camera')
+          h3 The small things
+          ul.checks
+            li #[+icon('check')] #[span #[b Snapshot]: save what you see as a PNG at the Mac's full resolution.]
+            li #[+icon('check')] #[span #[b HD / Lite]: fewer pixels when the Wi-Fi is weak.]
+            li #[+icon('check')] #[span #[b Keep screen on]: the phone won't dim while you watch.]
+            li #[+icon('check')] #[span #[b Switch Spaces]: optional ◀ ▶ buttons for macOS desktops. Off by default.]
+            li #[+icon('check')] #[span #[b Live status]: "live" or "changed 3m ago" for the part you're looking at.]
+
+  section.section.section--alt#light
+    .wrap.split
+      div
+        span.eyebrow Built light
+        h2 Your Mac won't notice it's there
+        p My Screen was built for an old, busy Mac. It does nothing until a phone looks, and as little as possible while one does.
+        ul.checks
+          li #[+icon('check')] #[span Screen capture starts when you open the page and stops about 10 seconds after you put the phone down.]
+          li #[+icon('check')] #[span macOS reports which parts of the screen changed. My Screen never compares images itself.]
+          li #[+icon('check')] #[span Only the area on your phone is sent, at your phone's size. Changes elsewhere cost nothing.]
+        .light-stats
+          div
+            b 0%
+            span CPU while nobody is looking
+          div
+            b ≤ 1 fps
+            span and only when pixels change
+          div
+            b 1 tiny reply
+            span every 25 s on a still screen
+          div
+            b 0
+            span phone apps, accounts or servers
+      +ph(800, 640, 'Screenshot: macOS Activity Monitor with My Screen near the bottom of the CPU list while a phone is watching (real numbers from your test Mac). Or an illustration of a tiny crop being sent instead of a full 5K frame.')
+
+  section.section#privacy
+    .wrap
+      .section-head
+        span.eyebrow Private by design
+        h2 Your screen never leaves your home
+        p No cloud in the middle. The phone talks straight to your Mac on your local network.
+      .grid.grid--3
+        .card
+          span.badge-icon: +icon('eye')
+          h3 View-only
+          p The phone can't click, type or move anything. The only optional input is switching Spaces, and it's off until you turn it on.
+        .card
+          span.badge-icon: +icon('lock')
+          h3 A private link
+          p Each Mac gets a random secret link, shared with a QR code. Reset it at any time to sign out every phone.
+        .card
+          span.badge-icon: +icon('wifi')
+          h3 You always know
+          p The menu bar eye turns red and blinks while anyone watches, and it shows which devices are connected.
+      p(style="text-align:center;margin-top:32px")
+        a(href="/privacy/") Read the privacy details →
+
+  section.section.section--alt
+    .wrap
+      .section-head
+        span.eyebrow Compared
+        h2 Why not Screen Sharing or a remote desktop app?
+        p Those are made for controlling a computer. My Screen is made for checking it, so it's simpler and lighter.
+      .table-wrap
+        table
+          thead
+            tr
+              th
+              th My Screen
+              th macOS Screen Sharing / VNC
+              th Cloud remote desktop apps
+          tbody
+            tr
+              td Phone app needed
+              td.yes No, just the browser
+              td.no Yes (VNC client)
+              td.no Yes
+            tr
+              td Account
+              td.yes None
+              td.yes None
+              td.no Required
+            tr
+              td Can control the Mac
+              td.yes No, view-only
+              td.no Yes
+              td.no Yes
+            tr
+              td Screen goes through
+              td.yes Your Wi-Fi only
+              td.yes Your network
+              td.no Their servers
+            tr
+              td Load on the Mac
+              td.yes ≤ 1 fps, only changed areas
+              td.no Full-rate stream
+              td.no Full-rate stream
+            tr
+              td Alerts when something changes
+              td.yes Watch zones
+              td.no —
+              td.no —
+      p(style="text-align:center;margin-top:24px")
+        a(href="/compare/screen-sharing/") Full comparison →
+
+  section.section.platforms
+    .wrap
+      .section-head
+        span.eyebrow Platforms
+        h2 Mac today. Windows and Linux next.
+      .grid.grid--3
+        .card
+          +icon('apple')
+          h3 macOS
+          p #{site.macos}, Intel and Apple silicon
+          span.pill #[span.dot] Available
+        .card
+          +icon('monitors')
+          h3 Windows
+          p Same viewer, same phone experience
+          span.pill Planned
+        .card
+          +icon('window')
+          h3 Linux
+          p Same viewer, same phone experience
+          span.pill Planned
+      div(style="margin-top:40px")
+        +notify()
+
+  section.section.section--alt#faq
+    .wrap
+      .section-head
+        span.eyebrow FAQ
+        h2 Questions, answered
+      +faq(faq)
+
+  section.section
+    .wrap
+      .cta-band
+        h2 Stop walking to your desk to check
+        p My Screen is free. If it saves you a few trips a day, a small donation keeps it free and brings it to Windows and Linux sooner.
+        .actions
+          +download()
+          a.btn.btn--accent.btn--lg(href="/donate/") #[+icon('heart')] Support the project

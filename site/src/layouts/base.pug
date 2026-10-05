@@ -1,0 +1,52 @@
+//- Every page: `extends /layouts/base.pug`, then set `page` in `block vars`:
+//-   title (≤60 chars, keyword first), description (≤155 chars), and optionally
+//-   crumbs [[name, url], …], schema (extra JSON-LD objects), noindex, ogImage.
+include /includes/mixins.pug
+block vars
+- const canonical = site.url + url
+- const ogImage = site.url + (page.ogImage || '/img/og.png')
+- const ld = (page.schema || []).slice()
+if page.crumbs
+  - ld.push({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['Home', '/']].concat(page.crumbs).map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c[0], item: site.url + c[1] })) })
+doctype html
+html(lang=site.lang)
+  head
+    meta(charset="utf-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1")
+    title= page.title
+    meta(name="description" content=page.description)
+    if page.noindex
+      meta(name="robots" content="noindex")
+    else
+      link(rel="canonical" href=canonical)
+    meta(name="theme-color" content="#fbf7f2" media="(prefers-color-scheme: light)")
+    meta(name="theme-color" content="#14161c" media="(prefers-color-scheme: dark)")
+    link(rel="icon" href="/favicon.svg" type="image/svg+xml")
+    link(rel="apple-touch-icon" href="/img/apple-touch-icon.png")
+    link(rel="manifest" href="/site.webmanifest")
+
+    meta(property="og:type" content="website")
+    meta(property="og:site_name" content=site.name)
+    meta(property="og:title" content=page.ogTitle || page.title)
+    meta(property="og:description" content=page.description)
+    meta(property="og:url" content=canonical)
+    meta(property="og:image" content=ogImage)
+    meta(property="og:image:width" content="1200")
+    meta(property="og:image:height" content="630")
+    meta(name="twitter:card" content="summary_large_image")
+    if site.twitter
+      meta(name="twitter:site" content=site.twitter)
+
+    style!= css
+    each obj in ld
+      script(type="application/ld+json")!= JSON.stringify(obj).replace(/</g, '\\u003c')
+  body
+    include /includes/icons.pug
+    a.skip(href="#main") Skip to content
+    include /includes/header.pug
+    main#main
+      block content
+    include /includes/footer.pug
+    if dev
+      script.
+        new EventSource('/__reload').onmessage = () => location.reload()

@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" role="img" aria-labelledby="t">
+  <title id="t">A Mac on a desk shows a chat app with a new message. A phone in another room shows the same chat, zoomed in, with the new message highlighted.</title>
+  <defs>
+    <linearGradient id="scr" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a3142"/><stop offset="1" stop-color="#1d2230"/>
+    </linearGradient>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#1d2230" flood-opacity=".18"/>
+    </filter>
+  </defs>
+
+  <!-- soft blobs: two rooms -->
+  <ellipse cx="220" cy="250" rx="210" ry="170" fill="#ffe3d6"/>
+  <ellipse cx="520" cy="270" rx="120" ry="150" fill="#dfeee8"/>
+
+  <!-- laptop -->
+  <g filter="url(#sh)">
+    <rect x="40" y="70" width="350" height="230" rx="14" fill="#1d2230"/>
+    <rect x="52" y="82" width="326" height="206" rx="6" fill="url(#scr)"/>
+    <path d="M10 300h410l-18 22H28z" fill="#c9ccd4"/>
+    <rect x="180" y="300" width="70" height="6" rx="3" fill="#a7abb6"/>
+  </g>
+  <!-- desktop: menubar + chat window -->
+  <rect x="52" y="82" width="326" height="12" fill="#3a4256"/>
+  <circle cx="362" cy="88" r="3.5" fill="#ff4f3a"/>
+  <rect x="72" y="106" width="250" height="168" rx="6" fill="#fbf7f2"/>
+  <rect x="72" y="106" width="70" height="168" rx="6" fill="#ece6dd"/>
+  <rect x="80" y="118" width="46" height="8" rx="4" fill="#c9bfb2"/>
+  <rect x="80" y="134" width="54" height="8" rx="4" fill="#c9bfb2"/>
+  <rect x="80" y="150" width="40" height="8" rx="4" fill="#c9bfb2"/>
+  <circle cx="132" cy="154" r="6" fill="#ff4f3a"/>
+  <rect x="152" y="120" width="110" height="16" rx="8" fill="#e3ddd3"/>
+  <rect x="190" y="144" width="120" height="16" rx="8" fill="#ffd4c8"/>
+  <rect x="152" y="168" width="90" height="16" rx="8" fill="#e3ddd3"/>
+  <rect x="152" y="192" width="130" height="16" rx="8" fill="#e3ddd3"/>
+  <rect x="152" y="246" width="160" height="16" rx="8" fill="#fff" stroke="#e3ddd3"/>
+  <!-- other window peeking -->
+  <rect x="300" y="190" width="66" height="84" rx="5" fill="#3a4256"/>
+  <rect x="308" y="202" width="40" height="6" rx="3" fill="#59627a"/>
+  <rect x="308" y="214" width="50" height="6" rx="3" fill="#59627a"/>
+
+  <!-- wifi waves between rooms -->
+  <g fill="none" stroke="#ff4f3a" stroke-width="5" stroke-linecap="round" opacity=".85">
+    <path d="M412 150a40 40 0 0 1 36 0" opacity=".45"/>
+    <path d="M402 134a62 62 0 0 1 56 0" opacity=".3"/>
+    <path d="M422 166a18 18 0 0 1 16 0"/>
+  </g>
+  <path d="M400 210c20-30 40-30 60 0" fill="none" stroke="#1d2230" stroke-width="2" stroke-dasharray="3 7" stroke-linecap="round" opacity=".35"/>
+
+  <!-- phone -->
+  <g filter="url(#sh)" transform="rotate(6 520 250)">
+    <rect x="450" y="110" width="150" height="290" rx="26" fill="#1d2230"/>
+    <rect x="460" y="120" width="130" height="270" rx="18" fill="#fbf7f2"/>
+    <!-- viewer top bar -->
+    <rect x="460" y="120" width="130" height="30" rx="18" fill="#2a3142"/>
+    <rect x="460" y="136" width="130" height="14" fill="#2a3142"/>
+    <circle cx="476" cy="135" r="4" fill="#3ccf8e"/>
+    <rect x="486" y="132" width="26" height="6" rx="3" fill="#7d869c"/>
+    <path d="M566 129a6 6 0 0 1 6 6v4l2 2h-16l2-2v-4a6 6 0 0 1 6-6z" fill="#ff4f3a"/>
+    <!-- zoomed chat -->
+    <rect x="472" y="166" width="80" height="26" rx="13" fill="#e3ddd3"/>
+    <rect x="500" y="204" width="82" height="26" rx="13" fill="#ffd4c8"/>
+    <rect x="472" y="242" width="64" height="26" rx="13" fill="#e3ddd3"/>
+    <rect x="472" y="280" width="96" height="26" rx="13" fill="#e3ddd3"/>
+    <!-- watch zone -->
+    <rect x="494" y="198" width="94" height="38" rx="8" fill="none" stroke="#ff4f3a" stroke-width="3" stroke-dasharray="7 5"/>
+    <rect x="474" y="356" width="102" height="5" rx="2.5" fill="#1d2230" opacity=".25"/>
+  </g>
+
+  <!-- mug, for the kitchen -->
+  <g transform="translate(560 360)">
+    <path d="M0 0h40v34a10 10 0 0 1-10 10H10A10 10 0 0 1 0 34z" fill="#ff4f3a"/>
+    <path d="M40 8h6a8 8 0 0 1 0 16h-6" fill="none" stroke="#ff4f3a" stroke-width="5"/>
+    <path d="M12 -8c-4-6 4-8 0-14M26 -8c-4-6 4-8 0-14" fill="none" stroke="#c9bfb2" stroke-width="3" stroke-linecap="round"/>
+  </g>
+</svg>

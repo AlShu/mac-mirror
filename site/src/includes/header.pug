@@ -1,0 +1,14 @@
+- const nav = [['Features', '/#features'], ['How it works', '/#how'], ['Guide', '/guides/view-mac-screen-on-iphone/'], ['FAQ', '/#faq'], ['Donate', '/donate/']]
+header.site-header
+  .wrap.site-header__in
+    a.brand(href="/" aria-label=site.name + ' home')
+      img(src="/img/logo.svg" alt="" width="32" height="32")
+      span= site.name
+    //- CSS-only menu: the checkbox toggles the nav on narrow screens.
+    input#nav-toggle.nav-toggle(type="checkbox" aria-hidden="true" tabindex="-1")
+    label.nav-burger(for="nav-toggle" aria-label="Menu")
+      span
+    nav.nav(aria-label="Main")
+      each item in nav
+        a(href=item[1] aria-current=(url === item[1] ? 'page' : false))= item[0]
+      a.btn.btn--sm(href="/download/") Download

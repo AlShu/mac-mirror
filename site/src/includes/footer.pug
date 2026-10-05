@@ -1,0 +1,28 @@
+footer.site-footer
+  .wrap.site-footer__in
+    .site-footer__brand
+      a.brand(href="/")
+        img(src="/img/logo.svg" alt="" width="28" height="28")
+        span= site.name
+      p= site.tagline
+      p.muted Free, view-only, stays on your Wi-Fi.
+    nav(aria-label="Product")
+      h2 Product
+      a(href="/download/") Download for Mac
+      a(href="/#features") Features
+      a(href="/#faq") FAQ
+      a(href="/donate/") Support the project
+    nav(aria-label="Learn")
+      h2 Learn
+      a(href="/guides/view-mac-screen-on-iphone/") View your Mac screen on iPhone
+      a(href="/compare/screen-sharing/") My Screen vs Screen Sharing
+      a(href="/privacy/") Privacy
+    nav(aria-label="Project")
+      h2 Project
+      if site.github
+        a(href=site.github rel="noopener") Source on GitHub
+      if site.contactEmail
+        a(href='mailto:' + site.contactEmail) Contact
+      span.muted Windows &amp; Linux: coming
+  .wrap.site-footer__legal
+    small © #{new Date().getFullYear()} #{site.name}. This site uses no cookies and no trackers.

@@ -1,0 +1,142 @@
+@use 'tokens' as *
+
+.hero
+  padding: clamp(40px, 7vw, 88px) 0 clamp(48px, 8vw, 96px)
+  overflow: hidden
+  &__in
+    display: grid
+    gap: 40px
+    align-items: center
+    @media (min-width: $lg)
+      grid-template-columns: 1.05fr 1fr
+  h1 em
+    font-style: normal
+    color: var(--accent)
+  .lead
+    font-size: clamp(1.1rem, 2vw, 1.3rem)
+    color: var(--ink-soft)
+    max-width: 34em
+  .actions
+    margin: 28px 0 16px
+  .fine
+    font-size: .9rem
+    color: var(--muted)
+  &__art
+    margin: 0
+    img
+      display: block
+      width: 100%
+
+.trust
+  display: flex
+  flex-wrap: wrap
+  justify-content: center
+  gap: 12px 28px
+  padding: 22px 0
+  border-block: 1px solid var(--line)
+  color: var(--ink-soft)
+  font-weight: 600
+  font-size: .95rem
+  span
+    display: inline-flex
+    align-items: center
+    gap: 8px
+  .icon
+    color: var(--accent-ink)
+
+.steps
+  counter-reset: step
+  .card
+    position: relative
+    padding-top: 56px
+    &::before
+      counter-increment: step
+      content: counter(step)
+      position: absolute
+      top: 20px
+      left: 28px
+      display: grid
+      place-items: center
+      width: 28px
+      height: 28px
+      border-radius: 50%
+      background: var(--ink)
+      color: var(--bg)
+      font-weight: 700
+      font-size: .9rem
+  .ph
+    margin-bottom: 20px
+
+.feature
+  & + &
+    margin-top: clamp(56px, 8vw, 96px)
+  h3
+    font-size: clamp(1.4rem, 2.6vw, 1.8rem)
+  p
+    color: var(--ink-soft)
+
+.usecases .card
+  display: flex
+  gap: 16px
+  align-items: flex-start
+  h3
+    margin: 0 0 .3em
+
+.light-stats
+  display: grid
+  gap: 16px
+  grid-template-columns: repeat(2, 1fr)
+  margin-top: 24px
+  div
+    background: var(--surface)
+    border: 1px solid var(--line)
+    border-radius: var(--radius-sm)
+    padding: 16px
+  b
+    display: block
+    font-size: 1.6rem
+    letter-spacing: -.02em
+  span
+    color: var(--muted)
+    font-size: .9rem
+
+.cta-band
+  text-align: center
+  background: var(--ink)
+  color: var(--bg)
+  border-radius: calc(var(--radius) * 1.5)
+  padding: clamp(40px, 7vw, 72px) 24px
+  h2
+    color: inherit
+  p
+    color: color-mix(in srgb, var(--bg) 75%, transparent)
+    max-width: 560px
+    margin: 0 auto 28px
+  .actions
+    justify-content: center
+  .btn
+    background: var(--bg)
+    color: var(--ink)
+  .btn--accent
+    background: var(--accent)
+    color: #fff
+  .btn--ghost
+    background: transparent
+    color: var(--bg)
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--bg) 40%, transparent)
+
+.donate-grid .card
+  display: flex
+  flex-direction: column
+  gap: 8px
+  .btn
+    margin-top: auto
+    align-self: flex-start
+
+.platforms .card
+  text-align: center
+  .icon
+    width: 36px
+    height: 36px
+  .pill
+    margin-top: 12px

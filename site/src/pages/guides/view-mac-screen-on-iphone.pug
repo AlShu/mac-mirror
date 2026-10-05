@@ -1,0 +1,111 @@
+extends /layouts/base.pug
+
+block vars
+  -
+    var page = {
+      title: 'How to view your Mac screen on your iPhone (no app needed)',
+      description: 'See your Mac screen on your iPhone or Android phone over Wi-Fi in a minute: no phone app, no account. Step-by-step guide, options compared, and fixes.',
+      crumbs: [['View your Mac screen on iPhone', '/guides/view-mac-screen-on-iphone/']],
+      schema: [{
+        '@context': 'https://schema.org', '@type': 'Article',
+        headline: 'How to view your Mac screen on your iPhone (no app needed)',
+        image: site.url + '/img/og.png',
+        author: { '@type': 'Organization', name: site.name, url: site.url + '/' },
+        publisher: { '@type': 'Organization', name: site.name, logo: { '@type': 'ImageObject', url: site.url + '/img/logo.svg' } },
+        datePublished: '2026-10-03', dateModified: '2026-10-03',
+        mainEntityOfPage: site.url + '/guides/view-mac-screen-on-iphone/',
+      }],
+    }
+
+block content
+  section.page-head
+    .wrap
+      span.eyebrow Guide · 4 min read
+      h1 How to view your Mac screen on your iPhone
+      p
+        | Want to see what's on your Mac from the kitchen or the couch? Here are the ways to do
+        | it, and the quickest setup: about a minute, with no app on your phone.
+
+  article.section(style="padding-top:0")
+    .wrap.prose
+      +ph(1200, 675, 'Hero photo: an iPhone in someone\'s hand in a kitchen, showing a Mac desktop (chat app visible); the MacBook is blurred in the background in another room.')
+
+      h2 Can an iPhone show a Mac screen out of the box?
+      p
+        | Not really. Apple's #[b iPhone Mirroring] (macOS Sequoia) does the opposite: it shows your
+        | #[i iPhone] on your #[i Mac]. #[b Sidecar] and #[b AirPlay] send the Mac screen to an iPad or a TV,
+        | not to a phone. So to see your Mac on your iPhone you need one of these:
+      .table-wrap
+        table
+          thead
+            tr
+              th Option
+              th Good for
+              th Trade-offs
+          tbody
+            tr
+              td My Screen
+              td Glancing at your Mac from another room at home
+              td View-only; same network (or a VPN)
+            tr
+              td macOS Screen Sharing + a VNC app
+              td Full remote control on your network
+              td Needs a VNC app; heavier; tiny controls on a phone
+            tr
+              td Cloud remote desktop apps
+              td Remote control from anywhere
+              td Account and app needed; screen goes through their service
+
+      h2 Set it up with My Screen
+      h3 1. Install My Screen on your Mac
+      p
+        | #[a(href="/download/") Download My Screen], drag it to Applications and open it. A small
+        | eye appears in the menu bar. It works on #{site.macos}, Intel and Apple silicon.
+      h3 2. Allow Screen Recording
+      p
+        | macOS asks for permission the first time. Open
+        | #[b System Settings → Privacy &amp; Security → Screen Recording], turn on My Screen, then quit and reopen it. My Screen still can't
+        | control anything: this permission only lets it see the screen.
+      +ph(1200, 750, 'Screenshot: the Screen Recording permission pane with My Screen switched on.')
+      h3 3. Scan the QR code with your iPhone
+      p
+        | Make sure your iPhone is on the same Wi-Fi as the Mac. Click the menu bar eye →
+        | #[b Show QR Code…] and point the iPhone camera at it. Tap the link and your Mac's
+        | screen appears in Safari.
+      +ph(1200, 750, 'Screenshot pair: the QR code window on the Mac, and the iPhone camera showing the "Open in Safari" link banner over it.')
+      h3 4. Add it to your home screen
+      p
+        | In Safari, tap #[b Share → Add to Home Screen]. From now on it opens like an app, full screen,
+        | with no address bar. (On Android: Chrome → #[b ⋮ → Add to Home screen].)
+
+      h2 Tips for everyday use
+      ul
+        li #[b Pinch to zoom] on the part you care about. My Screen sends a sharp crop, and it remembers the spot for next time.
+        li #[b Watch zones]: tap 🔔, draw a box around an unread badge or a progress bar, and the phone chimes when it changes.
+        li #[b Keep screen on] (☀) lets the phone lie on the table without going dark.
+        li #[b Several monitors?] Tick the ones you want in the top bar, or switch to #[b Window] mode for one app.
+        li #[b Weak Wi-Fi?] Switch from HD to #[b Lite].
+
+      h2 Troubleshooting
+      h3 The page doesn't load on the phone
+      p
+        | Check that both devices are on the same network, not a guest network. If the Mac's
+        | firewall is on, allow incoming connections for My Screen in System Settings → Network → Firewall.
+      h3 The screen is black or shows only the wallpaper
+      p
+        | Screen Recording permission is missing or wasn't applied yet. Turn it on, then
+        | #[b quit and reopen] My Screen. The Settings window shows a warning if it's still missing.
+      h3 The picture stops updating
+      p
+        | A sleeping display produces no picture. Keep #[b Keep display awake while viewed] on in
+        | Settings (it is by default). It stops the display from idling to sleep while you watch.
+      h3 Can I check my Mac from outside the house?
+      p
+        | Use a VPN such as Tailscale so your phone joins your home network, then open the same
+        | link. Don't forward the port to the internet.
+
+      .cta-band(style="margin-top:48px")
+        h2 Try it now
+        p Free, view-only, and set up in about a minute.
+        .actions
+          +download()

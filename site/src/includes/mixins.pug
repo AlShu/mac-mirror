@@ -1,0 +1,40 @@
+//- Inline icon from the sprite in icons.pug.
+mixin icon(name)
+  svg.icon(aria-hidden="true")&attributes(attributes)
+    use(href='#i-' + name)
+
+//- Image placeholder. Swap for a real <img>/<picture> later; the caption says what
+//- the image should show. Keep width/height on the real image to avoid layout shift.
+mixin ph(w, h, desc)
+  figure.ph(style=`aspect-ratio:${w}/${h}`)&attributes(attributes)
+    figcaption
+      strong Image #{w} × #{h}
+      span= desc
+
+mixin download(label)
+  a.btn.btn--lg(href="/download/")&attributes(attributes)
+    +icon('apple')
+    span= label || 'Download for Mac'
+
+//- FAQ list as native <details>, plus FAQPage JSON-LD built from the same data.
+mixin faq(items)
+  .faq
+    each q in items
+      details
+        summary= q[0]
+        div!= q[1]
+  script(type="application/ld+json")!= JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: items.map(q => ({ '@type': 'Question', name: q[0], acceptedAnswer: { '@type': 'Answer', text: q[1] } })) }).replace(/</g, '\\u003c')
+
+mixin notify(heading)
+  .notify
+    h3= heading || 'Want it on Windows or Linux?'
+    if site.notifyAction
+      form(action=site.notifyAction method="post")
+        label.sr-only(for="notify-email") Email
+        input#notify-email(type="email" name="email" required placeholder="you@example.com" autocomplete="email")
+        button.btn(type="submit") Notify me
+      p.muted One email when it ships. Nothing else.
+    else if site.github
+      p #[a(href=site.github + '/releases') Watch releases on GitHub] to hear when it ships.
+    else
+      p.muted They're planned. Check back soon.

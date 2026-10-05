@@ -1,0 +1,106 @@
+extends /layouts/base.pug
+
+block vars
+  -
+    var page = {
+      title: 'My Screen vs Screen Sharing, VNC and remote desktop apps',
+      description: 'Compare My Screen with macOS Screen Sharing (VNC) and remote desktop apps for viewing your Mac from a phone: setup, privacy, Mac load and features.',
+      crumbs: [['Compare', '/compare/screen-sharing/']],
+    }
+
+block content
+  section.page-head
+    .wrap
+      span.eyebrow Compare
+      h1 My Screen vs Screen Sharing and remote desktop apps
+      p
+        | Remote desktop tools are built to #[i control] a computer. My Screen is built to
+        | #[i check] one. Here's what that difference means in practice.
+
+  section.section(style="padding-top:0")
+    .wrap
+      .table-wrap
+        table
+          thead
+            tr
+              th
+              th My Screen
+              th macOS Screen Sharing + VNC app
+              th Cloud remote desktop apps
+          tbody
+            tr
+              td Made for
+              td Glancing at your Mac from another room
+              td Controlling a Mac on your network
+              td Controlling a computer from anywhere
+            tr
+              td On the phone
+              td.yes The browser. Add to home screen.
+              td A VNC client app
+              td The vendor's app
+            tr
+              td Account
+              td.yes None
+              td.yes None (Mac user password)
+              td Usually required
+            tr
+              td Setup
+              td.yes Install on Mac, scan a QR code
+              td Enable sharing, find the IP, enter credentials
+              td Install on both, sign in, pair
+            tr
+              td Can control the Mac
+              td.yes No, view-only by design
+              td Yes
+              td Yes
+            tr
+              td Where your screen goes
+              td.yes Straight to your phone over your Wi-Fi
+              td.yes Over your network
+              td Through the vendor's service
+            tr
+              td Load on the Mac
+              td.yes ≤ 1 fps, only changed areas, nothing while unwatched
+              td Continuous stream while connected
+              td Continuous stream while connected
+            tr
+              td Zoom on a phone
+              td.yes Sharp, full-resolution crop of the zoomed area
+              td Scales the whole frame
+              td Scales the whole frame
+            tr
+              td Alerts when something changes
+              td.yes Watch zones: vibrate and chime
+              td.no —
+              td.no —
+            tr
+              td Away from home
+              td Via a VPN (e.g. Tailscale)
+              td Via a VPN
+              td.yes Built in
+
+  section.section.section--alt
+    .wrap.prose
+      h2 When to pick what
+      h3 Pick My Screen if…
+      ul
+        li you mostly want to #[b see] something: a message, a progress bar, a video call waiting room;
+        li your Mac is old or busy and you don't want a stream eating CPU;
+        li you'd rather not install apps or create accounts;
+        li you want a safe setup for the family: view-only, with a visible "someone's watching" indicator.
+      h3 Pick Screen Sharing or a remote desktop app if…
+      ul
+        li you need to #[b type, click or drag] on the Mac from your phone;
+        li you need to reach the Mac from anywhere without a VPN.
+      p
+        | They work fine side by side: use My Screen for the quick glances and a remote desktop
+        | app for the rare times you need to take over.
+
+  section.section
+    .wrap
+      .cta-band
+        h2 Just want to look?
+        p My Screen is free and takes a minute to set up.
+        .actions
+          +download()
+          a.btn.btn--ghost.btn--lg(href="/#features") See features

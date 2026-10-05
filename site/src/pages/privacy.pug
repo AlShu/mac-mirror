@@ -1,0 +1,58 @@
+extends /layouts/base.pug
+
+block vars
+  -
+    var page = {
+      title: 'Privacy and security | My Screen',
+      description: 'How My Screen keeps your Mac screen private: view-only, local network only, no account, no cloud, a secret link and signed updates.',
+      crumbs: [['Privacy', '/privacy/']],
+    }
+
+block content
+  section.page-head
+    .wrap
+      span.eyebrow Privacy
+      h1 Privacy and security
+      p The short version: your screen goes from your Mac to your phone over your own network, and nowhere else.
+
+  section.section
+    .wrap.prose
+      h2 The app
+      h3 Your screen stays on your network
+      p
+        | The phone connects directly to the Mac on your local network. There is no relay
+        | server, no cloud and no account. We never see your screen, and we couldn't if we wanted to.
+      h3 View-only
+      p
+        | The phone can't click, type or move the mouse. The one optional exception is
+        | switching macOS Spaces (Ctrl+← / Ctrl+→), which is off until you enable it in Settings.
+      h3 A secret link
+      p
+        | Each Mac creates a random 128-bit token that is part of the link in the QR code. Your
+        | phone stores it after the first visit. Treat the link like a password: anyone on the
+        | same network who has it can see your screen. #[b Reset Link…] in Settings creates a new
+        | one and signs out every phone.
+      h3 You can see who's watching
+      p
+        | The menu bar eye turns red and blinks while any device is connected. Hover it, or open
+        | Settings, to see which devices are viewing.
+      h3 Viewing from outside your home
+      p
+        | The connection is plain HTTP on your local network, protected by the token. Don't
+        | forward the port to the internet. To look from elsewhere, join your home network
+        | with a VPN such as Tailscale.
+      h3 Updates
+      p
+        | The app checks for updates in the background. It installs only packages signed with
+        | the project's Ed25519 key, which is built into the app. An update from anywhere else is rejected.
+      h3 What the app sends to us
+      p
+        | Only the update check: a request for a small JSON file describing the latest version.
+        | No screen content, no analytics, no identifiers.
+
+      h2 This website
+      p
+        | This website sets no cookies and uses no analytics or third-party scripts. Our host
+        | may keep standard server logs (IP address, page, time) for security and troubleshooting.
+      if site.contactEmail
+        p Questions? Email #[a(href='mailto:' + site.contactEmail)= site.contactEmail].

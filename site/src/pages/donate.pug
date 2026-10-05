@@ -1,0 +1,59 @@
+extends /layouts/base.pug
+
+block vars
+  -
+    var page = {
+      title: 'Support My Screen: donate to keep it free',
+      description: 'My Screen is a free Mac app for viewing your screen from your phone. Donations fund development, Windows and Linux versions.',
+      crumbs: [['Donate', '/donate/']],
+    }
+    var links = site.donate.filter(d => d.url)
+
+block content
+  section.page-head
+    .wrap
+      span.eyebrow Support
+      h1 Keep My Screen free
+      p
+        | No ads, no tracking, no account. If My Screen saves you a few walks to your desk every
+        | day, consider chipping in. It goes straight into making it better.
+
+  section.section
+    .wrap
+      if links.length
+        .grid.grid--3.donate-grid
+          each d in links
+            .card
+              span.badge-icon: +icon('heart')
+              h3= d.name
+              p= d.note
+              a.btn.btn--accent(href=d.url rel="noopener") Donate
+      else
+        +ph(1200, 300, 'Donation buttons go here: set the GitHub Sponsors / Ko-fi / Buy Me a Coffee links in src/data/site.js and this placeholder turns into cards.')
+
+  section.section.section--alt
+    .wrap.split
+      div
+        h2 Where the money goes
+        ul.checks
+          li #[+icon('check')] #[span #[b Windows and Linux versions], with the same phone viewer.]
+          li #[+icon('check')] #[span #[b Testing on real hardware]: old Intel Macs, new Apple silicon, many phones.]
+          li #[+icon('check')] #[span #[b Signing and hosting]: certificates and the update server.]
+          li #[+icon('check')] #[span #[b Time]: answering issues and shipping fixes quickly.]
+      +ph(800, 600, 'Friendly photo: a phone propped against a mug on a kitchen counter showing a Mac screen, with a laptop visible in the next room. Warm light.')
+
+  section.section
+    .wrap.prose
+      h2 What about a paid plan?
+      p
+        | Viewing your screen will stay free. Later there may be an optional #[b Pro] plan for
+        | extras that cost real money to run, such as notifications while your phone is locked.
+        | Supporters will hear about it first.
+      h2 Other ways to help
+      ul
+        li Tell a friend who keeps running back to their desk.
+        if site.github
+          li #[a(href=site.github) Star the project on GitHub], report bugs, or suggest features.
+        else
+          li Report bugs and suggest features once the source is on GitHub.
+        li Write about it: a blog post or a short video helps more people find it.

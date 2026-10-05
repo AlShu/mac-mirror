@@ -2,3 +2,4 @@
 mac/My Screen.app/
 mac/build/
 dist/
+.venv/

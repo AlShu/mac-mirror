@@ -1,0 +1,13 @@
+{
+  "name": "myscreen-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun build.js --serve",
+    "build": "bun build.js"
+  },
+  "devDependencies": {
+    "pug": "^3.0.3",
+    "sass": "^1.80.0"
+  }
+}

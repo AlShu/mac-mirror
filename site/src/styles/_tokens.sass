@@ -1,0 +1,38 @@
+// Breakpoints for Sass; colours/spacing as CSS vars so dark mode is one override.
+$md: 760px
+$lg: 1040px
+
+\:root
+  --bg: #fbf7f2
+  --bg-alt: #f3ece3
+  --surface: #ffffff
+  --ink: #1d2230
+  --ink-soft: #4b5163
+  --muted: #7a7f8e
+  --line: #e6dfd5
+  --accent: #ff4f3a
+  --accent-ink: #d63a26
+  --accent-soft: #ffe3d6
+  --mint: #dfeee8
+  --ok: #1f9d6b
+  --radius: 18px
+  --radius-sm: 10px
+  --shadow: 0 1px 2px rgb(29 34 48 / .06), 0 12px 32px -12px rgb(29 34 48 / .18)
+  --wrap: 1120px
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif
+  color-scheme: light dark
+
+@media (prefers-color-scheme: dark)
+  \:root
+    --bg: #14161c
+    --bg-alt: #1b1e26
+    --surface: #222631
+    --ink: #f1ede7
+    --ink-soft: #c4c3c9
+    --muted: #8d909b
+    --line: #2f3340
+    --accent: #ff6450
+    --accent-ink: #ff8270
+    --accent-soft: #3a2420
+    --mint: #1d2c27
+    --shadow: 0 1px 2px rgb(0 0 0 / .3), 0 12px 32px -12px rgb(0 0 0 / .6)

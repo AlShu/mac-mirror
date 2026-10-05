@@ -1,0 +1,13 @@
+extends /layouts/base.pug
+
+block vars
+  - var page = { title: 'Page not found | My Screen', description: 'This page does not exist.', noindex: true }
+
+block content
+  section.page-head(style="padding-bottom:120px")
+    .wrap
+      img(src="/img/logo.svg" alt="" width="96" height="96")
+      h1 Nothing to see here
+      p That page doesn't exist. It may have moved.
+      .actions(style="justify-content:center;margin-top:28px")
+        a.btn(href="/") Go to the home page
