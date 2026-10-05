@@ -165,7 +165,8 @@ let polling = null;                         // AbortController shared by all til
 let frameTime = 0, lastOk = 0, failures = 0;
 
 const dpr = () => lite ? 1 : Math.min(devicePixelRatio || 1, 2);
-const viewKey = () => 'view:' + tiles.map(t => t.key).sort().join('+');
+// Saved zoom/position per set of sources and per orientation (the layout differs).
+const viewKey = () => 'view:' + tiles.map(t => t.key).sort().join('+') + (VH > VW ? ':p' : ':l');
 
 // ---------- tiles ----------
 
@@ -194,11 +195,25 @@ function updateCanvas() {
 
 const specsKey = specs => specs.map(t => `${t.key}:${t.rect.x},${t.rect.y},${t.rect.w},${t.rect.h},${t.pxW}`).join('|');
 
+// Ticked displays follow the phone, not the Mac's arrangement: stacked one below
+// another in portrait, side by side in landscape, so they use the screen best.
+// Order is left-to-right as on the Mac; each is centred across the strip.
+const DISPLAY_GAP = 24;                     // canvas units (points) between displays
+const portrait = () => VH > VW;
+
 function screenSpecs() {
-  return displays.filter(d => selected.includes(d.id)).map(d => ({
-    key: 'd' + d.id, kind: 'display', param: { d: d.id }, label: d.name,
-    rect: { x: d.x, y: d.y, w: d.pointWidth, h: d.pointHeight }, pxW: d.width, pxH: d.height,
-  }));
+  const ds = displays.filter(d => selected.includes(d.id)).sort((a, b) => a.x - b.x || a.y - b.y);
+  const vertical = portrait();
+  const across = Math.max(0, ...ds.map(d => vertical ? d.pointWidth : d.pointHeight));
+  let along = 0;
+  return ds.map(d => {
+    const w = d.pointWidth, h = d.pointHeight;
+    const rect = vertical ? { x: (across - w) / 2, y: along, w, h }
+                          : { x: along, y: (across - h) / 2, w, h };
+    along += (vertical ? h : w) + DISPLAY_GAP;
+    return { key: 'd' + d.id, kind: 'display', param: { d: d.id }, label: d.name,
+             rect, pxW: d.width, pxH: d.height };
+  });
 }
 
 function windowSpecs(w) {
@@ -956,8 +971,11 @@ view.addEventListener('wheel', e => {
 
 addEventListener('resize', () => {
   if (!tiles.length) { VW = view.clientWidth; VH = view.clientHeight; return; }
+  const wasPortrait = portrait();
   const v = normView();                      // measured with the old size
   VW = view.clientWidth; VH = view.clientHeight;
+  // Rotated with several displays: re-stack them (restores that orientation's saved view).
+  if (mode === 'screen' && tiles.length > 1 && wasPortrait !== portrait()) { setTiles(screenSpecs()); return; }
   applyNorm(v); render(); viewChanged();
 });
 
