@@ -199,6 +199,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
 
         menu.addItem(.separator())
+        let spaces = add("Allow Switching Spaces from Phone", #selector(toggleSpaceSwitching), to: menu)
+        spaces.state = SpaceSwitcher.enabled ? .on : .off
+        if SpaceSwitcher.enabled && !SpaceSwitcher.trusted {
+            add("    Grant Accessibility Permission…", #selector(grantAccessibility), to: menu)
+        }
+
+        menu.addItem(.separator())
         add("Show QR Code…", #selector(showQR), to: menu)
         add("Settings…", #selector(showSettings), key: ",", to: menu)
 
@@ -295,6 +302,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         SpaceSwitcher.enabled = enabled
         if enabled && !SpaceSwitcher.trusted { SpaceSwitcher.requestTrust() }
         settingsWindow?.refresh()
+    }
+
+    @objc private func toggleSpaceSwitching() {
+        setSpaceSwitching(!SpaceSwitcher.enabled)
+    }
+
+    @objc private func grantAccessibility() {
+        openAccessibilitySettings()
     }
 
     func openAccessibilitySettings() {

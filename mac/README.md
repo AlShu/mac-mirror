@@ -46,7 +46,8 @@ With the icon hidden, **open My Screen again** (Finder, Spotlight, Launchpad or
 the window at launch; starting as a login item doesn't.
 
 The **menu** is short: connected devices (each with **Rename…**), **Show QR
-Code…**, **Settings… ⌘,**, a pending update if there is one, **About**, **Quit**.
+Code…**, **Allow Switching Spaces from Phone** (also in the window), **Settings… ⌘,**,
+a pending update if there is one, **About**, **Quit**.
 
 The **settings window** has everything:
 - **Status:** who's viewing, with Rename…, and a warning plus a button if the
