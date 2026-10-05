@@ -9,12 +9,16 @@ needs macOS 12.3+ (ScreenCaptureKit) and is universal (x86_64 + arm64 via `lipo`
 
 `Sources/main.swift` → `NSApplication` (accessory) → `AppDelegate.applicationDidFinishLaunching`:
 1. Request the Screen Recording permission, make sure an access token exists.
-2. Create the status item (`EyeIcon`) and a menu rebuilt on every open (`menuNeedsUpdate`).
+2. Create the status item (`EyeIcon`; visibility from `menuBarIconMode`) and a short
+   menu rebuilt on every open (`menuNeedsUpdate`).
 3. Wire `StreamHub.onWatchingChanged` → keep-display-awake assertion, and
    `ClientTracker.onChange` → blinking red eye + "install pending update when nobody
    is viewing".
 4. `Updater.shared.start()` (hourly timer, first check after 120 s).
 5. `PeekServer.start(port:)` → `HTTPServer` listens (default 8765).
+6. Show the settings window on first run, or when opened by hand (not as a login
+   item, detected in `applicationWillFinishLaunching`) while the icon is hidden.
+   `applicationShouldHandleReopen` (launched again while running) also shows it.
 
 ## Files
 
@@ -24,7 +28,8 @@ needs macOS 12.3+ (ScreenCaptureKit) and is universal (x86_64 + arm64 via `lipo`
 | `Sources/PeekServer.swift` | Routes + auth (implements `../docs/protocol.md`) | `AccessToken`, `Displays.list()` (main thread, NSScreen), `Windows.list()` (SCShareableContent), `LocalAddresses`, JSON types. |
 | `Sources/StreamHub.swift` | Capture core | `StreamHub` owns one `SourceStream` per `CaptureSource` (`.display(id)` / `.window(id)`). Long-poll waiters, dirty-rect history, idle stop, `ImageEncoder` (CoreImage crop → Lanczos scale → JPEG/PNG). All state on queue `myscreen.capture`; encoding on `myscreen.encode`. |
 | `Sources/ClientTracker.swift` | Connected devices by IP, 35 s timeout; device names in UserDefaults `deviceNames` | `touch()` is called for every authorized request. |
-| `Sources/AppDelegate.swift` | Menu, keep-awake (`IOPMAssertion`), update UI/alerts, rename dialog | Menu has `autoenablesItems = false`: set `isEnabled` explicitly. |
+| `Sources/AppDelegate.swift` | Status item + hide modes (`MenuBarIconMode`), short menu, reopen handling, keep-awake (`IOPMAssertion`), and the shared actions both the menu and the window call (rename, QR, reset link, updates…) | Menu has `autoenablesItems = false`: set `isEnabled` explicitly. Call `updateIcon()` after state changes; it also refreshes the window. |
+| `Sources/SettingsWindow.swift` | The settings window: status, phone link, options, updates, about, quit | Rebuilt from state on every `refresh()` (deferred + coalesced). Controls use closure `ActionTarget`s; the previous build is kept in `retired` so a control whose action is still running (modal alert) isn't freed. |
 | `Sources/EyeIcon.swift` | Template idle eye; two pre-rendered red "laser" frames | The blink timer lives in AppDelegate (0.5 s, `.common` run-loop mode). |
 | `Sources/Updater.swift` | Feed check, download, Ed25519 verify (CryptoKit), unzip (`ditto`), `codesign --verify`, self-replace via detached `/bin/sh` + relaunch | Own `URLSession` with 15 s request / 5 min resource timeouts. `UpdateSourcePicker` is the alert accessory view. |
 | `Sources/SpaceSwitcher.swift` | Opt-in Ctrl+←/→ / Ctrl+1…9 via `CGEvent` | Needs the Accessibility permission. Off by default (`allowSpaceSwitching`). |
@@ -51,7 +56,7 @@ needs macOS 12.3+ (ScreenCaptureKit) and is universal (x86_64 + arm64 via `lipo`
 
 ## UserDefaults (`com.local.myscreen`)
 
-`port` (8765), `fps` (1), `accessToken`, `keepDisplayAwake` (true),
+`port` (8765), `fps` (1), `menuBarIcon` (`always` | `whileViewed` | `never`), `launchedBefore`, `accessToken`, `keepDisplayAwake` (true),
 `allowSpaceSwitching` (false), `deviceNames` ({ip: name}), `updateFeedURL`,
 `updateCheckDaily` (true), `updateAutoInstall` (true), `updateLastCheck`.
 

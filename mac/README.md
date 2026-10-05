@@ -30,31 +30,46 @@ On first launch, allow **Screen Recording** in System Settings → Privacy & Sec
 then quit and relaunch. If the macOS firewall is on, allow incoming connections when
 it asks.
 
-## Menu
+## Menu bar icon, menu and settings window
 
 The menu-bar 👁 turns into a **red laser eye with a blinking pupil** while any
 device is connected. Hover it to see who is connected.
 
-- **Connected devices** lists every device that's viewing right now, by IP and
-  when it connected. Each one has **Rename…** (e.g. "Kitchen phone"); names are
-  remembered per IP. A device drops off the list ~35 s after its page closes or
-  its screen turns off.
-- **Copy link** puts the phone link for each network address on the clipboard
-  (the `.local` name survives DHCP address changes, if your phone resolves it).
-  **Show QR Code…** shows the same link as a QR code.
-- **Keep Display Awake While Viewed** (on by default): a sleeping display produces
-  no frames. This stops the display from idling to sleep while you watch. It does
-  not wake a display that's already asleep, and it can't see past the lock screen.
-- **Allow Switching Spaces from Phone** (off by default) enables the ◀ / ▶
-  buttons. They post Ctrl+← / Ctrl+→, the Mission Control shortcuts, so the Mac
-  really switches desktops. Needs the **Accessibility** permission; the menu shows
-  a *Grant Accessibility Permission…* item until it's given.
-- **Reset Link** makes a new secret token, which signs out every phone.
-- **Version** line at the bottom, with when updates were last checked.
+**Too many icons in the menu bar?** In Settings → *Menu bar icon*, choose:
+- **Always** (default);
+- **Only while being viewed**: the bar stays clean, but the red eye still appears
+  whenever someone watches your screen;
+- **Never**.
+
+With the icon hidden, **open My Screen again** (Finder, Spotlight, Launchpad or
+`open -a "My Screen"`) to get the settings window. Opening it by hand also shows
+the window at launch; starting as a login item doesn't.
+
+The **menu** is short: connected devices (each with **Rename…**), **Show QR
+Code…**, **Settings… ⌘,**, a pending update if there is one, **About**, **Quit**.
+
+The **settings window** has everything:
+- **Status:** who's viewing, with Rename…, and a warning plus a button if the
+  Screen Recording permission is missing.
+- **Phone:** the link, **Show QR Code…**, **Copy Link**, and **Reset Link…**,
+  which makes a new secret token and signs out every phone.
+- **Options:**
+  - **Menu bar icon**, as above.
+  - **Keep display awake while viewed** (on by default): a sleeping display
+    produces no frames. This stops the display from idling to sleep while you
+    watch. It doesn't wake a display that's already asleep, and it can't see past
+    the lock screen.
+  - **Allow switching Spaces from the phone** (off by default) enables the ◀ / ▶
+    buttons. They post Ctrl+← / Ctrl+→, the Mission Control shortcuts, so the Mac
+    really switches desktops. Needs the **Accessibility** permission; the window
+    offers *Grant…* until it's given.
+- **Updates:** version and last check, **Check Now**, **Source…**, *Check once a
+  day*, *Download and install automatically*.
+- **About** and **Quit** at the bottom.
 
 ## Updates
 
-Menu → **Check for Updates…**, plus **Update Settings**:
+Settings window → **Updates**:
 
 - **Check Once a Day** (on). There's no fixed clock time, because the Mac may be
   asleep then. Once an hour the app checks whether the last check is a day old;
@@ -141,7 +156,8 @@ Quit and relaunch after changing them.
 | `Sources/HTTPServer.swift` | Minimal HTTP/1.1 server on Network.framework (keep-alive, GET only). |
 | `Sources/PeekServer.swift` | Routes and token check; implements [`docs/protocol.md`](../docs/protocol.md). |
 | `Sources/SpaceSwitcher.swift` | Opt-in Ctrl+←/→ (Mission Control) via CGEvent. |
-| `Sources/AppDelegate.swift` | Menu bar, keep-awake assertion, update menu. |
+| `Sources/AppDelegate.swift` | Status item (incl. hide modes), short menu, reopen handling, keep-awake assertion, shared actions (rename, QR, updates…). |
+| `Sources/SettingsWindow.swift` | The settings window, rebuilt from state on every refresh. |
 | `Sources/Updater.swift` | Daily check, download, Ed25519 verification, self-replace + relaunch. |
 | `Sources/ClientTracker.swift` | Connected devices by IP, their names. |
 | `Sources/EyeIcon.swift` | Menu-bar eye (red, blinking while viewed). |

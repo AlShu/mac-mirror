@@ -3,17 +3,33 @@ import IOKit.pwr_mgt
 import SystemConfiguration
 
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
+    /// When the menu-bar icon is shown. Hidden icons keep the menu bar tidy; the
+    /// settings window is then reached by launching the app again.
+    enum MenuBarIconMode: String, CaseIterable {
+        case always, whileViewed, never
+
+        var title: String {
+            switch self {
+            case .always:      return "Always"
+            case .whileViewed: return "Only while being viewed"
+            case .never:       return "Never"
+            }
+        }
+    }
+
     private var statusItem: NSStatusItem!
     private let hub = StreamHub()
     private let clients = ClientTracker()
     private lazy var server = PeekServer(hub: hub, clients: clients)
-    private var serverError: String?
+    private(set) var serverError: String?
     private var watching = false
-    private var connected: [ClientTracker.Client] = []
+    private(set) var connected: [ClientTracker.Client] = []
     private var blinkTimer: Timer?
     private var blinkFrame = 0
     private var displayAssertion: IOPMAssertionID = 0
     private var qrWindow: QRWindowController?
+    private var settingsWindow: SettingsWindowController?
+    private var launchedAsLoginItem = false
 
     /// `defaults write com.local.myscreen port 9000` to change.
     private var port: UInt16 {
@@ -21,9 +37,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         return (1024...65535).contains(port) ? UInt16(port) : 8765
     }
 
-    private var keepDisplayAwake: Bool {
+    var keepDisplayAwake: Bool {
         get { UserDefaults.standard.object(forKey: "keepDisplayAwake") as? Bool ?? true }
-        set { UserDefaults.standard.set(newValue, forKey: "keepDisplayAwake") }
+        set {
+            UserDefaults.standard.set(newValue, forKey: "keepDisplayAwake")
+            updateDisplayAssertion()
+        }
+    }
+
+    var menuBarIconMode: MenuBarIconMode {
+        get { UserDefaults.standard.string(forKey: "menuBarIcon").flatMap(MenuBarIconMode.init) ?? .always }
+        set {
+            UserDefaults.standard.set(newValue.rawValue, forKey: "menuBarIcon")
+            updateIcon()
+        }
+    }
+
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        // Started by the login item, or by the user? Only the latter should open a window.
+        let event = NSAppleEventManager.shared().currentAppleEvent
+        launchedAsLoginItem = event?.eventID == AEEventID(kAEOpenApplication)
+            && event?.paramDescriptor(forKeyword: AEKeyword(keyAEPropData))?.enumCodeValue
+                == OSType(keyAELaunchedAsLogInItem)
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -52,15 +87,37 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 self?.updateIcon()
             }
         }
+
+        // First run, or opened by hand with the icon hidden: show the window, so
+        // launching the app always visibly does something.
+        let firstRun = !UserDefaults.standard.bool(forKey: "launchedBefore")
+        UserDefaults.standard.set(true, forKey: "launchedBefore")
+        if firstRun || (menuBarIconMode != .always && !launchedAsLoginItem) {
+            showSettings()
+        }
+    }
+
+    /// The app was launched again while running (Finder, Spotlight, Launchpad, `open`).
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        showSettings()
+        return false
     }
 
     // MARK: Status
 
     /// Plain eye when nobody is connected; red laser eye with a blinking pupil while
-    /// any device is; crossed-out eye when the server could not start.
+    /// any device is; crossed-out eye when the server could not start. Whether it is
+    /// in the menu bar at all depends on `menuBarIconMode`.
     private func updateIcon() {
         let blinking = serverError == nil && !connected.isEmpty
-        if blinking, blinkTimer == nil {
+        switch menuBarIconMode {
+        case .always:      statusItem.isVisible = true
+        case .whileViewed: statusItem.isVisible = blinking || serverError != nil
+        case .never:       statusItem.isVisible = false
+        }
+
+        let animate = blinking && statusItem.isVisible
+        if animate, blinkTimer == nil {
             blinkFrame = 0
             let timer = Timer(timeInterval: 0.5, repeats: true) { [weak self] _ in
                 guard let self = self else { return }
@@ -69,7 +126,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             }
             RunLoop.main.add(timer, forMode: .common)   // keep blinking while the menu is open
             blinkTimer = timer
-        } else if !blinking {
+        } else if !animate {
             blinkTimer?.invalidate()
             blinkTimer = nil
         }
@@ -87,6 +144,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             statusItem.button?.image = EyeIcon.idle
             statusItem.button?.toolTip = "My Screen"
         }
+        settingsWindow?.refresh()
     }
 
     private func setWatching(_ watching: Bool) {
@@ -110,7 +168,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
-    // MARK: Menu
+    // MARK: Menu (short: everything else lives in the settings window)
 
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
@@ -121,14 +179,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             addInfo("No devices connected", to: menu)
         } else {
             addInfo("Connected devices:", to: menu)
-            let time = DateFormatter()
-            time.timeStyle = .short
             for client in connected {
                 let item = NSMenuItem(title: "    📱 \(ClientTracker.label(for: client.address))"
-                                          + "  · since \(time.string(from: client.since))",
+                                          + "  · since \(AppDelegate.shortTime(client.since))",
                                       action: nil, keyEquivalent: "")
                 let sub = NSMenu()
-                let rename = add("Rename…", #selector(renameDevice(_:)), to: sub)
+                let rename = add("Rename…", #selector(renameDeviceItem(_:)), to: sub)
                 rename.representedObject = client.address
                 if ClientTracker.name(for: client.address) != nil {
                     let forget = add("Forget Name", #selector(forgetDeviceName(_:)), to: sub)
@@ -138,39 +194,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 menu.addItem(item)
             }
         }
-
         if !CGPreflightScreenCaptureAccess() {
             add("Grant Screen Recording Permission…", #selector(openScreenRecordingSettings), to: menu)
         }
 
         menu.addItem(.separator())
-        let urls = phoneURLs()
-        if urls.isEmpty {
-            addInfo("No network connection", to: menu)
-        } else {
-            addInfo("Copy link for your phone:", to: menu)
-            for url in urls {
-                let item = add("    " + (URL(string: url).map { "\($0.host ?? ""):\($0.port ?? 0)" } ?? url),
-                               #selector(copyURL(_:)), to: menu)
-                item.representedObject = url
-            }
-        }
         add("Show QR Code…", #selector(showQR), to: menu)
+        add("Settings…", #selector(showSettings), key: ",", to: menu)
 
         menu.addItem(.separator())
-        let awake = add("Keep Display Awake While Viewed", #selector(toggleKeepAwake), to: menu)
-        awake.state = keepDisplayAwake ? .on : .off
-        let spaces = add("Allow Switching Spaces from Phone", #selector(toggleSpaceSwitching), to: menu)
-        spaces.state = SpaceSwitcher.enabled ? .on : .off
-        if SpaceSwitcher.enabled && !SpaceSwitcher.trusted {
-            add("    Grant Accessibility Permission…", #selector(openAccessibilitySettings), to: menu)
+        if let staged = Updater.shared.staged {
+            add("Restart to Update to \(staged.update.version)", #selector(installStagedUpdate), to: menu)
+        } else if let update = Updater.shared.available {
+            add("Update to \(update.version) Available…", #selector(offerAvailableUpdate), to: menu)
         }
-        add("Reset Link (signs out all phones)", #selector(resetLink), to: menu)
-
-        menu.addItem(.separator())
-        addUpdateItems(to: menu)
-
-        menu.addItem(.separator())
+        add("About My Screen", #selector(showAbout), to: menu)
         add("Quit My Screen", #selector(quit), key: "q", to: menu)
     }
 
@@ -185,7 +223,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(withTitle: title, action: nil, keyEquivalent: "").isEnabled = false
     }
 
-    private func phoneURLs() -> [String] {
+    static func shortTime(_ date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.timeStyle = .short
+        return formatter.string(from: date)
+    }
+
+    // MARK: Actions (used by the menu and the settings window)
+
+    @objc func showSettings() {
+        if settingsWindow == nil { settingsWindow = SettingsWindowController(app: self) }
+        settingsWindow?.show()
+    }
+
+    @objc func showAbout() {
+        NSApp.activate(ignoringOtherApps: true)
+        NSApp.orderFrontStandardAboutPanel(options: [
+            .credits: NSAttributedString(string: "See your Mac’s screen from your phone, on your own network."),
+        ])
+    }
+
+    func phoneURLs() -> [String] {
         let token = AccessToken.current
         var hosts = LocalAddresses.ipv4()
         if let name = SCDynamicStoreCopyLocalHostName(nil) as String? {
@@ -194,11 +252,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         return hosts.map { "http://\($0):\(port)/?t=\(token)" }
     }
 
-    @objc private func renameDevice(_ sender: NSMenuItem) {
-        guard let address = sender.representedObject as? String else { return }
+    func renameDevice(address: String) {
         let alert = NSAlert()
         alert.messageText = "Name for \(address)"
-        alert.informativeText = "Shown in the menu instead of the bare IP address. The name sticks to this IP."
+        alert.informativeText = "Shown instead of the bare IP address. The name sticks to this IP."
         let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 240, height: 24))
         field.stringValue = ClientTracker.name(for: address) ?? ""
         field.placeholderString = "e.g. Kitchen phone"
@@ -209,7 +266,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         NSApp.activate(ignoringOtherApps: true)
         guard alert.runModal() == .alertFirstButtonReturn else { return }
         ClientTracker.setName(field.stringValue, for: address)
-        updateIcon()   // refresh the tooltip
+        updateIcon()   // refresh the tooltip and the window
+    }
+
+    @objc private func renameDeviceItem(_ sender: NSMenuItem) {
+        guard let address = sender.representedObject as? String else { return }
+        renameDevice(address: address)
     }
 
     @objc private func forgetDeviceName(_ sender: NSMenuItem) {
@@ -218,76 +280,59 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         updateIcon()
     }
 
-    @objc private func copyURL(_ sender: NSMenuItem) {
-        guard let url = sender.representedObject as? String else { return }
+    func copyLink(_ url: String) {
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(url, forType: .string)
     }
 
-    @objc private func showQR() {
+    @objc func showQR() {
         if qrWindow == nil { qrWindow = QRWindowController() }
         qrWindow?.show(urls: phoneURLs())
     }
 
-    @objc private func toggleKeepAwake() {
-        keepDisplayAwake.toggle()
-        updateDisplayAssertion()
-    }
-
     /// Off by default: it is the one thing that lets the phone send input (Ctrl+←/→) to the Mac.
-    @objc private func toggleSpaceSwitching() {
-        SpaceSwitcher.enabled.toggle()
-        if SpaceSwitcher.enabled && !SpaceSwitcher.trusted { SpaceSwitcher.requestTrust() }
+    func setSpaceSwitching(_ enabled: Bool) {
+        SpaceSwitcher.enabled = enabled
+        if enabled && !SpaceSwitcher.trusted { SpaceSwitcher.requestTrust() }
+        settingsWindow?.refresh()
     }
 
-    @objc private func openAccessibilitySettings() {
+    func openAccessibilitySettings() {
         SpaceSwitcher.requestTrust()
         if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
             NSWorkspace.shared.open(url)
         }
     }
 
-    // MARK: Updates
-
-    private func addUpdateItems(to menu: NSMenu) {
-        let updater = Updater.shared
-        if let staged = updater.staged {
-            add("Restart to Update to \(staged.update.version)", #selector(installStagedUpdate), to: menu)
-        } else if let update = updater.available {
-            add("Update to \(update.version) Available…", #selector(offerAvailableUpdate), to: menu)
+    @objc func openScreenRecordingSettings() {
+        CGRequestScreenCaptureAccess()
+        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture") {
+            NSWorkspace.shared.open(url)
         }
-        let check = add(updater.busy ? "Checking for Updates…" : "Check for Updates…",
-                        #selector(checkForUpdates), to: menu)
-        check.isEnabled = !updater.busy
-
-        let updates = NSMenuItem(title: "Update Settings", action: nil, keyEquivalent: "")
-        let sub = NSMenu()
-        sub.autoenablesItems = false
-        add("Check Once a Day", #selector(toggleDailyCheck), to: sub).state = updater.checkDaily ? .on : .off
-        let auto = add("Download and Install Automatically", #selector(toggleAutoInstall), to: sub)
-        auto.state = updater.autoInstall && Updater.publicKey != nil ? .on : .off
-        auto.isEnabled = updater.checkDaily && Updater.publicKey != nil
-        if Updater.publicKey == nil {
-            addInfo("    (this build has no update key — manual only)", to: sub)
-        }
-        sub.addItem(.separator())
-        add("Update Source…", #selector(chooseUpdateSource), to: sub)
-        addInfo("    " + (URL(string: updater.feedURL)?.host ?? updater.feedURL), to: sub)
-        updates.submenu = sub
-        menu.addItem(updates)
-
-        var info = "Version \(Updater.currentVersion)"
-        if let error = updater.lastError {
-            info += " · last check failed"
-            updates.toolTip = error
-        } else if let last = updater.lastCheck {
-            info += " · checked " + RelativeDateTimeFormatter().localizedString(for: last, relativeTo: Date())
-        }
-        addInfo(info, to: menu)
     }
 
-    @objc private func checkForUpdates() {
+    func resetLink() {
+        let alert = NSAlert()
+        alert.messageText = "Reset the phone link?"
+        alert.informativeText = "Every phone that uses the current link is signed out and has to scan the new QR code."
+        alert.addButton(withTitle: "Reset Link")
+        alert.addButton(withTitle: "Cancel")
+        NSApp.activate(ignoringOtherApps: true)
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        AccessToken.regenerate()
+        settingsWindow?.refresh()
+        showQR()
+    }
+
+    @objc func quit() {
+        NSApp.terminate(nil)
+    }
+
+    // MARK: Updates
+
+    func checkForUpdates() {
         Updater.shared.check { [weak self] result in
+            self?.settingsWindow?.refresh()
             switch result {
             case .failure(let error):
                 self?.alert("Couldn’t check for updates",
@@ -298,9 +343,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 self?.offerAvailableUpdate()
             }
         }
+        settingsWindow?.refresh()   // shows "Checking…"
     }
 
-    @objc private func offerAvailableUpdate() {
+    @objc func offerAvailableUpdate() {
         guard let update = Updater.shared.available else { return }
         let alert = NSAlert()
         alert.messageText = "My Screen \(update.version) is available"
@@ -326,21 +372,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
-    @objc private func installStagedUpdate() {
+    @objc func installStagedUpdate() {
         do { try Updater.shared.installStaged() }
         catch { alert("Update failed", error.localizedDescription) }
     }
 
-    @objc private func toggleDailyCheck() {
-        Updater.shared.checkDaily.toggle()
-    }
-
-    @objc private func toggleAutoInstall() {
-        Updater.shared.autoInstall.toggle()
-        Updater.shared.installIfReady()
-    }
-
-    @objc private func chooseUpdateSource() {
+    func chooseUpdateSource() {
         let picker = UpdateSourcePicker(current: Updater.shared.feedURL)
         let alert = NSAlert()
         alert.messageText = "Update source"
@@ -368,21 +405,5 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         alert.informativeText = text
         NSApp.activate(ignoringOtherApps: true)
         alert.runModal()
-    }
-
-    @objc private func resetLink() {
-        AccessToken.regenerate()
-        showQR()
-    }
-
-    @objc private func openScreenRecordingSettings() {
-        CGRequestScreenCaptureAccess()
-        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture") {
-            NSWorkspace.shared.open(url)
-        }
-    }
-
-    @objc private func quit() {
-        NSApp.terminate(nil)
     }
 }
