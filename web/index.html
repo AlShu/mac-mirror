@@ -165,7 +165,7 @@ let polling = null;                         // AbortController shared by all til
 let frameTime = 0, lastOk = 0, failures = 0;
 
 const dpr = () => lite ? 1 : Math.min(devicePixelRatio || 1, 2);
-// Saved zoom/position per set of sources and per orientation (the viewport differs).
+// Saved zoom/position per set of sources and per orientation (the layout differs).
 const viewKey = () => 'view:' + tiles.map(t => t.key).sort().join('+') + (VH > VW ? ':p' : ':l');
 
 // ---------- tiles ----------
@@ -195,24 +195,26 @@ function updateCanvas() {
 
 const specsKey = specs => specs.map(t => `${t.key}:${t.rect.x},${t.rect.y},${t.rect.w},${t.rect.h},${t.pxW}`).join('|');
 
-// Ticked displays follow the phone, not the Mac's arrangement: always side by
-// side, a row across the phone, whatever its orientation. Each is scaled to the
-// same height, keeping its own aspect ratio, so a smaller monitor isn't drawn
-// smaller and the strip fills the phone. Only the drawing scale differs per tile
-// (k = pxW / rect.w); the Mac still sends real pixels.
+// Ticked displays follow the phone, not the Mac's arrangement: stacked one below
+// another in portrait, side by side in landscape. Each is scaled to the same width
+// (portrait) or height (landscape), keeping its own aspect ratio, so a smaller
+// monitor isn't drawn smaller and the strip fills the phone. Only the drawing
+// scale differs per tile (k = pxW / rect.w); the Mac still sends real pixels.
 // Order is left-to-right as on the Mac.
 const DISPLAY_GAP = 24;                     // canvas units between displays
+const portrait = () => VH > VW;
 
 function screenSpecs() {
   const ds = displays.filter(d => selected.includes(d.id)).sort((a, b) => a.x - b.x || a.y - b.y);
-  const across = Math.max(1, ...ds.map(d => d.pointHeight));
+  const vertical = portrait();
+  const across = Math.max(1, ...ds.map(d => vertical ? d.pointWidth : d.pointHeight));
   let along = 0;
   return ds.map(d => {
     const aspect = d.height / d.width;
-    const w = across / aspect;
-    const h = across;
-    const rect = { x: along, y: 0, w, h };
-    along += w + DISPLAY_GAP;
+    const w = vertical ? across : across / aspect;
+    const h = vertical ? across * aspect : across;
+    const rect = vertical ? { x: 0, y: along, w, h } : { x: along, y: 0, w, h };
+    along += (vertical ? h : w) + DISPLAY_GAP;
     return { key: 'd' + d.id, kind: 'display', param: { d: d.id }, label: d.name,
              rect, pxW: d.width, pxH: d.height };
   });
@@ -973,8 +975,11 @@ view.addEventListener('wheel', e => {
 
 addEventListener('resize', () => {
   if (!tiles.length) { VW = view.clientWidth; VH = view.clientHeight; return; }
+  const wasPortrait = portrait();
   const v = normView();                      // measured with the old size
   VW = view.clientWidth; VH = view.clientHeight;
+  // Rotated with several displays: re-stack them (restores that orientation's saved view).
+  if (mode === 'screen' && tiles.length > 1 && wasPortrait !== portrait()) { setTiles(screenSpecs()); return; }
   applyNorm(v); render(); viewChanged();
 });
 

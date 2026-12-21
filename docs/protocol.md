@@ -55,7 +55,7 @@ Returns `web/index.html` byte for byte, as `text/html; charset=utf-8`.
 | `id` | Stable numeric display ID, used as `d=` in `/api/frame`. |
 | `name` | Shown on the display's checkbox in the viewer. |
 | `width`, `height` | **Capture size in pixels**. Crops in `/api/frame` use this space. |
-| `x`, `y`, `pointWidth`, `pointHeight` | Where the display sits in the OS display arrangement, in logical units (macOS points; on other OSes use the virtual-desktop coordinates). The viewer uses `x` (then `y`) to order ticked displays left to right; it lays them side by side in a row, not by this arrangement. Any unit works as long as it is the same for all displays. |
+| `x`, `y`, `pointWidth`, `pointHeight` | Where the display sits in the OS display arrangement, in logical units (macOS points; on other OSes use the virtual-desktop coordinates). The viewer uses `x` (then `y`) to order ticked displays left to right; it stacks them by the phone's orientation, not by this arrangement. Any unit works as long as it is the same for all displays. |
 | `main` | The primary display. The viewer selects it by default. |
 | `spaceSwitching` | `true` only if `/api/space` is enabled right now. It controls whether the ◀ / ▶ buttons are shown. |
 
@@ -141,7 +141,7 @@ the OS permission is missing. Agents without the feature return `404` and report
 
 So that agent authors know which requests to expect:
 
-- **Screen mode:** one tile per ticked display, laid out side by side in a row. For each tile on screen it
+- **Screen mode:** one tile per ticked display, stacked vertically (phone upright) or horizontally (phone sideways). For each tile on screen it
   long-polls `/api/frame` with the visible crop (+15 % margin) at the phone's
   pixel size, or without a crop while the whole display is visible. A tile scrolled
   out of view isn't polled.

@@ -15,7 +15,7 @@ Don't depend on them without a fallback. Keep the syntax at about ES2019 (no `?.
 | Section | What |
 |---|---|
 | (top) | `$`, `sleep`, `store` (localStorage with try/catch), `Layer` (two `<img>` double buffer: decode, then swap, so there's no flicker), global state |
-| `tiles` | `setTiles(specs)` builds the canvas. A tile = one display (Screen mode) or one window. `screenSpecs()` lays ticked displays side by side in a row (ordered by their `x`, `DISPLAY_GAP` apart), each scaled to a common height keeping its aspect ratio, so tiles differ in `k`. `adoptSize()` follows `X-Source-Size`. |
+| `tiles` | `setTiles(specs)` builds the canvas. A tile = one display (Screen mode) or one window. `screenSpecs()` stacks ticked displays vertically in portrait and horizontally in landscape (ordered by their `x`, `DISPLAY_GAP` apart), each scaled to a common width (portrait) / height (landscape) keeping its aspect ratio, so tiles differ in `k`; rotating rebuilds the tiles. `adoptSize()` follows `X-Source-Size`. |
 | `view geometry` | One transform for the whole canvas: `screen = canvas * s + (tx,ty)`. `normView/applyNorm` keep zoom/center independent of viewport size (rotation, saved per tile set in `view:<keys>`). `wanted(t)` decides what to request for a tile (null = off screen, `full`, or a crop + 15 % margin, at phone pixel size). |
 | `networking` | `fetchFrame()`; `tileLoop()` (per-tile long-poll: base layer once, then base when fully visible, detail crop when zoomed); `startPolling/stopPolling/restartPolling` (one AbortController for all tiles); `viewChanged()` (debounced, restarts only if some tile needs a different crop). |
 | `sources` | `loadSources()`, Screen/Window mode, display checkboxes (`selected`, ≥ 1 always), `selectWindow()`. |
