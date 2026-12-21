@@ -52,10 +52,9 @@ Every agent follows the same rules, so an old, busy computer doesn't notice it:
 2. In Chrome: ⋮ → **Add to Home screen**.
 3. Pick a mode in the top bar:
    - **Screen** shows whole displays. With several monitors, each one is a
-     **☑ checkbox**: tick two and you see both: **one below another
-     when the phone is upright, side by side when it's sideways** (rotating
-     re-arranges them). Every monitor is drawn at the same width (upright) or
-     height (sideways), so a smaller monitor isn't shown smaller. Zoom and pan move over all of them together. Each monitor
+     **☑ checkbox**: tick two and you see both, **side by side in a
+     row** whatever how the phone is held. Every monitor is drawn at the same
+     height, so a smaller monitor isn't shown smaller. Zoom and pan move over all of them together. Each monitor
      is fetched separately and only for the part that's on the phone, and a
      monitor that's out of view costs nothing. On the Mac, with *Allow Switching
      Spaces from Phone* on, **◀ / Space ▶** switch the virtual desktop.
