@@ -75,8 +75,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         hub.onWatchingChanged = { [weak self] watching in self?.setWatching(watching) }
         clients.onChange = { [weak self] connected in
+            // A device that wasn't here before just connected: the QR code did its job.
+            let known = Set((self?.connected ?? []).map { $0.address })
+            let joined = connected.contains { !known.contains($0.address) }
             self?.connected = connected
             self?.updateIcon()
+            if joined { self?.qrWindow?.close() }
             if connected.isEmpty { Updater.shared.installIfReady() }   // last viewer left
         }
         Updater.shared.isIdle = { [weak self] in self?.connected.isEmpty ?? true }
