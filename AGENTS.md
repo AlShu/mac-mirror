@@ -21,8 +21,6 @@ agents are planned (likely one Rust codebase in `desktop/`).
   toolchain. Expect compile errors on the first Mac build. Don't claim Swift changes
   work unless they were built on a Mac.
 - The viewer's JavaScript has only been syntax-checked, not run on a phone.
-- Update server `mac-remote-screen.http200.shop` resolves but serves a self-signed
-  TLS certificate. macOS will reject it until it has a real certificate.
 - `update-public-key.txt` doesn't exist yet. The maintainer creates it with
   `swift release/update-key.swift generate > update-public-key.txt`.
 - GitHub repo not published yet: `SPGitHubFeedURL` in `mac/Info.plist` still
@@ -113,5 +111,4 @@ zones, snapshots.
 - Related sibling project: `../screen_capture` (ScreenSnap, a screenshot +
   annotation tool by the same author). The build setup and signing approach were
   copied from it, and its signing identity `ScreenSnap Local` is reused.
-- Git: `origin` is a local bare repo at `/mnt/big/repos/screen-mirror/`, branch
-  `master`. Commit or push only when asked.
+- Git: branch `master`. Commit or push only when asked.

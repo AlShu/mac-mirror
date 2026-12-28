@@ -34,7 +34,7 @@ needs macOS 12.3+ (ScreenCaptureKit) and is universal (x86_64 + arm64 via `lipo`
 | `Sources/Updater.swift` | Feed check, download, Ed25519 verify (CryptoKit), unzip (`ditto`), `codesign --verify`, self-replace via detached `/bin/sh` + relaunch | Own `URLSession` with 15 s request / 5 min resource timeouts. `UpdateSourcePicker` is the alert accessory view. |
 | `Sources/SpaceSwitcher.swift` | Opt-in Ctrl+←/→ / Ctrl+1…9 via `CGEvent` | Needs the Accessibility permission. Off by default (`allowSpaceSwitching`). |
 | `Sources/QRWindow.swift` | QR code of the phone link (`CIQRCodeGenerator`) | |
-| `Info.plist` | Bundle `com.local.myscreen`; `SPUpdateFeedURL`, `SPGitHubFeedURL`, `SPUpdatePublicKey` | `build.sh` fills in the version and public key; the committed values are templates. |
+| `Info.plist` | Bundle `com.local.myscreen`; `SPGitHubFeedURL`, `SPUpdatePublicKey`; `SPUpdateFeedURL` optional | `build.sh` fills in the version and public key; the committed values are templates. |
 | `build.sh` | `swiftc -O -target <arch>-apple-macos12.3` per arch → `lipo` → codesign | Copies `../web/index.html` into Resources. Signs with `MyScreen Local` or `ScreenSnap Local` (stable identity → TCC permission persists), else ad hoc. |
 | `install.sh` | build + copy to /Applications + optional login item | |
 | `release.sh` | build → `../dist/MyScreen-<v>-mac.zip/.dmg` + signed `latest-mac.json` | Refuses if `../update-public-key.txt` doesn't match the private key. |
@@ -58,7 +58,7 @@ needs macOS 12.3+ (ScreenCaptureKit) and is universal (x86_64 + arm64 via `lipo`
 
 `port` (8765), `fps` (1), `menuBarIcon` (`always` | `whileViewed` | `never`), `launchedBefore`, `accessToken`, `keepDisplayAwake` (true),
 `allowSpaceSwitching` (false), `deviceNames` ({ip: name}), `updateFeedURL`,
-`updateCheckDaily` (true), `updateAutoInstall` (true), `updateLastCheck`.
+`updateCheckDaily` (false), `updateAutoInstall` (true), `updateLastCheck`.
 
 ## Unverified assumptions (check on a real Mac)
 

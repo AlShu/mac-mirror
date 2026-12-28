@@ -72,7 +72,7 @@ The **settings window** has everything:
 
 Settings window → **Updates**:
 
-- **Check Once a Day** (on). There's no fixed clock time, because the Mac may be
+- **Check Once a Day** (off). There's no fixed clock time, because the Mac may be
   asleep then. Once an hour the app checks whether the last check is a day old;
   the first check comes 2 minutes after launch. A failed check is retried after
   about 3 hours. Checks time out after 15 s and never block the app.
@@ -80,8 +80,8 @@ Settings window → **Updates**:
   verified right away, but **installed only when no phone is connected**, so the
   app never restarts while you're watching. The app swaps itself and relaunches
   within a couple of seconds.
-- **Update Source…** picks where to look: *Project website*
-  (`https://mac-remote-screen.http200.shop/download/latest-mac.json`), *GitHub
+- **Update Source…** picks where to look: *Project website* (set
+  `SPUpdateFeedURL` in `Info.plist` to a `latest-mac.json` feed), *GitHub
   releases* (set `SPGitHubFeedURL` in `Info.plist` once the repo is published),
   *This Mac* (`http://localhost:8000/latest-mac.json`), or any URL.
 

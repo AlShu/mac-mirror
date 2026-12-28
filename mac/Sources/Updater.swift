@@ -93,8 +93,10 @@ final class Updater {
 
     /// Ready-made sources for the "Update Source…" picker; the first is the default.
     static var sources: [Source] {
-        var list = [Source(title: "Project website",
-                           url: info("SPUpdateFeedURL") ?? "https://mac-remote-screen.http200.shop/download/latest-mac.json")]
+        var list: [Source] = []
+        if let feed = info("SPUpdateFeedURL") {
+            list.append(Source(title: "Project website", url: feed))
+        }
         if let github = info("SPGitHubFeedURL"), !github.contains("OWNER") {
             list.append(Source(title: "GitHub releases", url: github))
         }
@@ -110,12 +112,12 @@ final class Updater {
     // MARK: Settings
 
     var feedURL: String {
-        get { defaults.string(forKey: "updateFeedURL") ?? Updater.sources[0].url }
+        get { defaults.string(forKey: "updateFeedURL") ?? Updater.sources.first?.url ?? "" }
         set { defaults.set(newValue, forKey: "updateFeedURL"); available = nil; staged = nil }
     }
 
     var checkDaily: Bool {
-        get { defaults.object(forKey: "updateCheckDaily") as? Bool ?? true }
+        get { defaults.object(forKey: "updateCheckDaily") as? Bool ?? false }
         set { defaults.set(newValue, forKey: "updateCheckDaily") }
     }
 

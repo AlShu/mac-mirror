@@ -3,14 +3,14 @@
 export default {
   name: 'My Screen',
   // No trailing slash. Canonical URLs, sitemap and Open Graph all derive from it.
-  url: 'https://mac-remote-screen.http200.shop', // TODO: final domain
+  url: '', // TODO: final domain, no trailing slash
   lang: 'en',
   tagline: 'See your Mac screen from your phone, from any room.',
   version: '1.0.0', // keep in sync with ../VERSION
   macos: 'macOS 12.3 or later',
 
   download: {
-    mac: 'https://mac-remote-screen.http200.shop/download/MyScreen-1.0.0-mac.zip', // TODO
+    mac: '', // TODO: 'https://<domain>/download/MyScreen-1.0.0-mac.zip'
   },
   github: '', // TODO: 'https://github.com/OWNER/my-screen'
 

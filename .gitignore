@@ -1,5 +1,6 @@
 # Build output
 mac/My Screen.app/
+mac/ScreenPeek.app/
 mac/build/
 dist/
 .venv/
