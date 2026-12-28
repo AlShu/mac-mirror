@@ -111,4 +111,5 @@ zones, snapshots.
 - Related sibling project: `../screen_capture` (ScreenSnap, a screenshot +
   annotation tool by the same author). The build setup and signing approach were
   copied from it, and its signing identity `ScreenSnap Local` is reused.
-- Git: branch `master`. Commit or push only when asked.
+- Git: branch `main`. Commit or push only when asked. Remotes: `origin`
+  (default), `public` (github.com/AlShu/mac-mirror).
